@@ -43,6 +43,8 @@ export function getDb(): Firestore {
     const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim()
     const privateKey = normalizePrivateKey(process.env.FIREBASE_PRIVATE_KEY)
     if (!projectId || !clientEmail || !privateKey) {
+      // On Firebase App Hosting the server already runs as the project's own account: no key needed.
+      if (process.env.FIREBASE_CONFIG || process.env.K_SERVICE) { initializeApp(); return getFirestore() }
       throw new Error('FIREBASE_SETUP_MISSING')
     }
     try {
@@ -55,7 +57,7 @@ export function getDb(): Firestore {
   return getFirestore()
 }
 
-// Turns Firebase failures into something the person setting up Vercel can act on.
+// Turns Firebase failures into something the person setting up hosting can act on.
 // Messages never include env values.
 export function describeDbError(err: unknown): string {
   const e = err as { message?: string; code?: number | string }

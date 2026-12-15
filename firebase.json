@@ -1,0 +1,10 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "apphosting": {
+    "backendId": "the-annual",
+    "rootDir": "/",
+    "ignore": ["node_modules", ".git", ".next", ".data", "tests/.shots"]
+  }
+}

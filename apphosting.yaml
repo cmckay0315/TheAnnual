@@ -1,0 +1,17 @@
+# Firebase App Hosting: builds and serves the app on every push to the live branch.
+# Secrets are made with `firebase apphosting:secrets:set NAME` or in the console (App Hosting →
+# the backend → Settings → Environment). Firestore needs no key here: the server runs as the
+# project's own account.
+runConfig:
+  minInstances: 0
+  maxInstances: 2
+  concurrency: 80
+  memoryMiB: 512
+
+env:
+  - variable: COMMISSIONER_PIN
+    secret: COMMISSIONER_PIN
+  - variable: GHIN_EMAIL
+    secret: GHIN_EMAIL
+  - variable: GHIN_PASSWORD
+    secret: GHIN_PASSWORD

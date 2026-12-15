@@ -19,10 +19,17 @@ from Big Stick / Ugly Sweater.
 - **Scoring** (`/matches/[id]`): either team's 4-digit code lets a phone score all four players. Saves are
   queued on the phone and sent when there's signal. Once a match is decided it locks for teams.
 
-## Setup
-Env vars are in `.env.example`: `COMMISSIONER_PIN`, Firebase Admin (Firestore) and the GHIN login.
-`/api/health` checks them. For local dev without Firebase: `LOCAL_STORE=1 npm run dev` (data in
-`.data/db.json`; with no PIN set, local mode lets anyone in as commissioner).
+## Hosting (Google, like Big Stick and Ugly Sweater)
+Firebase App Hosting serves the app and deploys every push to `main`; Firestore holds the data.
+1. Firebase console: new project, upgrade to **Blaze** (pay as you go; this app should stay at about $0).
+2. **Firestore Database** → Create database (production mode). Rules are in `firestore.rules`.
+3. **App Hosting** → Get started → connect GitHub `cmckay0315/TheAnnual`, live branch `main`,
+   backend name `the-annual`.
+4. Add three secrets to the backend: `COMMISSIONER_PIN`, `GHIN_EMAIL`, `GHIN_PASSWORD`
+   (see `apphosting.yaml`), then roll out again.
+5. Check `https://<your-app>/api/health`: db ok, PIN and GHIN set.
+
+Local dev without Firebase: `LOCAL_STORE=1 npm run dev` (data in `.data/db.json`).
 
 ## Tests
 - `npm run test:engine`: match play and bracket checks in `tests/engine`.
