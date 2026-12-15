@@ -66,7 +66,7 @@ function TeamRows({ ti, team, holes, match, name, label, onHole }: { ti: number;
     <>
       {team.playerIds.map(pid => (
         <tr key={pid} className="border-b">
-          <td className={cn('sticky left-0 z-10 max-w-[96px] truncate bg-card px-2 font-medium', COLORS[ti])}>
+          <td className={cn('sticky left-0 z-10 max-w-[84px] truncate bg-card pl-2 pr-1 font-medium', COLORS[ti])}>
             {name(pid)}<span className="ml-1 text-[11px] text-muted-foreground">{match.players.find(p => p.playerId === pid)?.strokes ?? ''}</span>
           </td>
           {holes.map(h => {
@@ -74,8 +74,8 @@ function TeamRows({ ti, team, holes, match, name, label, onHole }: { ti: number;
             const best = bestBall(match, team, h)
             const counts = g != null && best != null && g - strokesFor(match, pid, h) === best
             return (
-              <td key={h} className="relative h-9 min-w-[30px] text-center" onClick={onHole ? () => onHole(h) : undefined}>
-                <div className={cn('mx-auto grid h-8 w-8 place-items-center rounded-md', counts && BG[ti])}>
+              <td key={h} className="relative h-9 min-w-[28px] text-center" onClick={onHole ? () => onHole(h) : undefined}>
+                <div className={cn('mx-auto grid h-8 w-7 place-items-center rounded-md', counts && BG[ti])}>
                   {g != null ? <ScoreMark gross={g} par={holePar(match, h)} /> : <span className="text-muted-foreground/40">·</span>}
                 </div>
                 <StrokeDots n={strokesFor(match, pid, h)} />

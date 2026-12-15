@@ -9,10 +9,15 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { PinGate } from '@/components/commish/pin-gate'
 import { GhinSearch } from '@/components/commish/ghin-search'
-import { api, formatDate, setPin } from '@/lib/client'
+import { api, authHeaders, formatDate, setPin } from '@/lib/client'
 import { resolveBracket, teamLabel } from '@/lib/bracket'
 import { newId } from '@/lib/ids'
 import type { Match, Player, Season, Team } from '@/lib/types'
+
+async function demo(action: 'load' | 'clear') {
+  const res = await fetch('/api/demo', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ action }) })
+  if (!res.ok) alert((await res.json().catch(() => ({}))).error ?? 'Failed')
+}
 
 export default function Commish() {
   return (
@@ -143,6 +148,15 @@ function Admin() {
             <Input aria-label="Allowance" inputMode="numeric" className="h-10 w-20 text-center" defaultValue={season.allowance} onBlur={e => Number(e.target.value) !== season.allowance && save({ allowance: Number(e.target.value) })} />
           </label>
           <p className="text-xs text-muted-foreground">Two-man best ball, net match play. Each course handicap × allowance, then strokes off the low man of the four. Applies to matches whose handicaps haven&rsquo;t been frozen yet.</p>
+        </Card>
+      </Section>
+      <Section title="Try it out">
+        <Card className="space-y-2 p-4">
+          <p className="text-xs text-muted-foreground">Fill the app with 16 made-up players, 8 teams, opening day played and two matches under way. Clear everything before loading the real season.</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="outline" onClick={async () => { if (!confirm('Replace everything with the demo season?')) return; await demo('load'); location.href = '/' }}>Load demo season</Button>
+            <Button variant="outline" className="text-destructive" onClick={async () => { if (!confirm('Delete all players, teams and matches?')) return; await demo('clear'); location.reload() }}>Clear everything</Button>
+          </div>
         </Card>
       </Section>
       <button className="w-full text-center text-sm text-muted-foreground underline" onClick={() => { setPin(null); location.reload() }}>Sign out</button>

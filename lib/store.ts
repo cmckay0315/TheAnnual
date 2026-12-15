@@ -69,3 +69,20 @@ export async function updateMatch(id: string, fn: (m: Match) => Match | null): P
     return next
   })
 }
+
+// Wipes the season and every match (used to clear the demo before the real season).
+export async function resetAll(): Promise<void> {
+  if (local()) { writeLocal({ seasons: {}, matches: {} }); return }
+  const db = getDb()
+  const snap = await db.collection('matches').where('seasonId', '==', SEASON_ID).get()
+  const batch = db.batch()
+  snap.docs.forEach(d => batch.delete(d.ref))
+  batch.delete(db.collection('seasons').doc(SEASON_ID))
+  await batch.commit()
+}
+
+export async function saveMatch(m: Match): Promise<void> {
+  m.updatedAt = Date.now()
+  if (local()) { const db = readLocal(); db.matches ??= {}; db.matches[matchKey(m.id)] = m; writeLocal(db); return }
+  await getDb().collection('matches').doc(matchKey(m.id)).set(m)
+}
