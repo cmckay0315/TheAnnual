@@ -39,7 +39,7 @@ export const api = {
   season: () => fetch('/api/season', { headers: authHeaders(), cache: 'no-store' }).then(r => json<{ season: Season; matches: Match[] }>(r)),
   saveSeason: (s: Partial<Season>) => fetch('/api/season', { method: 'PUT', headers: authHeaders(), body: JSON.stringify(s) }).then(r => json<{ season: Season }>(r)),
   saveMatch: (id: string, b: Record<string, unknown>) => fetch(`/api/matches/${id}`, { method: 'PUT', headers: authHeaders(), body: JSON.stringify(b) }).then(r => json<{ match: Match }>(r)),
-  checkPin: (pin: string) => fetch('/api/commish', { method: 'POST', headers: { 'x-commish-pin': pin } }).then(r => r.ok),
+  checkPin: (pin: string) => fetch('/api/commish', { method: 'POST', headers: { 'x-commish-pin': pin } }).then(async r => ({ ok: r.ok, noPin: !!(await r.json().catch(() => ({}))).noPin })),
 }
 
 export function formatDate(d: string | null): string {
