@@ -28,6 +28,21 @@ export interface Season {
   players: Player[]
   teams: Team[]
   allowance: number // percent of course handicap, strokes then given off the low man
+  // Highest index a player plays off (plus handicaps aren't affected). Null: no cap.
+  maxIndex?: number | null
+  // The season's set-piece events (opening day, the finale). Missing: the defaults in lib/events.ts.
+  events?: SeasonEvent[]
+}
+
+// An event of the season: where and when, the course, its story, and the bracket matches played there.
+export interface SeasonEvent {
+  id: string
+  name: string
+  when: string // free text, e.g. "Sat, Jan 16, 2027" or "January 2027"
+  venue: string
+  course: EventCourse | null
+  about: string
+  slots: string[] // bracket slot ids played at this event
 }
 
 export interface EventCourse {
@@ -37,6 +52,7 @@ export interface EventCourse {
   rating: number
   slope: number
   par: number
+  yards?: number | null
   holes: CourseHole[]
 }
 

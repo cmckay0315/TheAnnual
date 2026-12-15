@@ -4,7 +4,8 @@ import { NextResponse } from 'next/server'
 import { getSeason, listMatches, saveSeason } from '@/lib/store'
 import { isCommish, newCode, publicSeason } from '@/lib/auth'
 import { denied, fail } from '@/lib/api'
-import type { Season, Team } from '@/lib/types'
+import type { EventCourse, Season, SeasonEvent, Team } from '@/lib/types'
+import { SLOTS } from '@/lib/bracket'
 
 export async function GET(req: Request) {
   try {
@@ -45,8 +46,33 @@ export async function PUT(req: Request) {
       year: Number.isInteger(body.year) ? Number(body.year) : cur.year,
       allowance: Number.isFinite(body.allowance) && body.allowance! >= 0 && body.allowance! <= 100 ? Number(body.allowance) : cur.allowance,
       players, teams,
+      maxIndex: 'maxIndex' in body
+        ? (body.maxIndex == null || !Number.isFinite(Number(body.maxIndex)) ? null : Math.min(54, Math.max(0, Number(body.maxIndex))))
+        : cur.maxIndex ?? null,
+      events: Array.isArray(body.events) ? body.events.slice(0, 12).map(cleanEvent) : cur.events ?? [],
     }
     await saveSeason(next)
     return NextResponse.json({ season: next })
   } catch (e) { return fail(e) }
+}
+
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+
+function cleanCourse(c: EventCourse | null | undefined): EventCourse | null {
+  if (!c || typeof c !== 'object' || !Array.isArray(c.holes) || c.holes.length !== 18) return null
+  return {
+    ghinCourseId: Number.isFinite(c.ghinCourseId) ? Number(c.ghinCourseId) : null,
+    name: str(c.name, 80), tee: str(c.tee, 40), rating: Number(c.rating) || 72, slope: Number(c.slope) || 113,
+    par: Number(c.par) || 72, yards: Number.isFinite(c.yards) ? Number(c.yards) : null,
+    holes: c.holes.map((h, i) => ({ number: i + 1, par: Number(h.par) || 4, strokeIndex: Number(h.strokeIndex) || i + 1 })),
+  }
+}
+
+function cleanEvent(e: SeasonEvent, i: number): SeasonEvent {
+  const ids = new Set(SLOTS.map(s => s.id))
+  return {
+    id: str(e?.id, 40) || `e${i + 1}`, name: str(e?.name, 60) || 'Event', when: str(e?.when, 60), venue: str(e?.venue, 100),
+    course: cleanCourse(e?.course), about: str(e?.about, 3000),
+    slots: Array.isArray(e?.slots) ? e.slots.filter(s => ids.has(s)) : [],
+  }
 }

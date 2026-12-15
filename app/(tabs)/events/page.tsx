@@ -2,42 +2,80 @@
 
 import { Spinner } from '@/components/shell'
 import { MatchList, MatchRow } from '@/components/match-row'
-import { SLOTS, type SlotView } from '@/lib/bracket'
-import { formatDate } from '@/lib/client'
+import { seasonEvents, showIndex } from '@/lib/events'
 import { useSeason } from '@/lib/use-season'
-import { cn } from '@/lib/utils'
+import type { Season, SeasonEvent } from '@/lib/types'
+import type { SlotView } from '@/lib/bracket'
 
-// The season as a schedule: each round is an event with its date, course and matches.
+// The season's events: where and when, the course, the story, the handicap rules and the matches.
 export default function EventsTab() {
   const { data, error, views } = useSeason()
   if (error) return <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</p>
   if (!data) return <Spinner />
-  const rounds = Array.from(new Set(SLOTS.map(s => s.round)))
-  const events = rounds.map(r => ({ round: r, views: views.filter(v => v.slot.round === r) }))
   return (
-    <div className="space-y-6">
-      {events.map(e => <Event key={e.round} round={e.round} views={e.views} season={data.season} />)}
+    <div className="space-y-10">
+      {seasonEvents(data.season).map(e => <Event key={e.id} e={e} season={data.season} views={views.filter(v => e.slots.includes(v.slot.id))} />)}
     </div>
   )
 }
 
-function Event({ round, views, season }: { round: string; views: SlotView[]; season: Parameters<typeof MatchRow>[0]['season'] }) {
-  const dates = Array.from(new Set(views.map(v => v.match.date).filter(Boolean))) as string[]
-  const venues = Array.from(new Set(views.map(v => v.match.venue).filter(Boolean)))
-  const done = views.every(v => !v.needed || v.state?.decided)
-  const live = views.some(v => v.state && !v.state.decided && v.state.thru > 0)
+function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <section aria-label={round} className={cn('pt-2', !views.some(v => v.needed) && 'opacity-60')}>
-      <div className="mb-2 flex items-end justify-between gap-3 border-b border-gold/40 px-0.5 pb-2">
-        <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">{dates.length ? dates.map(d => formatDate(d)).join(' · ') : 'Date TBD'}</p>
-          <h2 className="font-display text-[24px] leading-tight text-primary">{round}</h2>
-          <p className="truncate font-display text-[14px] italic text-muted-foreground">{venues.length ? venues.join(' · ') : 'Course TBD'}</p>
+    <div className="px-1 py-2.5 text-center">
+      <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{label}</p>
+      <p className="mt-0.5 font-display text-[19px] leading-none text-primary tabular">{value}</p>
+    </div>
+  )
+}
+
+function Event({ e, season, views }: { e: SeasonEvent; season: Season; views: SlotView[] }) {
+  const c = e.course
+  const live = views.some(v => v.state && !v.state.decided && v.state.thru > 0)
+  const shown = views.filter(v => v.needed || v.slot.id !== 'F2')
+  return (
+    <article aria-label={e.name} className="space-y-4">
+      <header className="text-center">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-gold">{[e.when, season.year && !e.when.includes(String(season.year)) ? season.year : ''].filter(Boolean).join(' ')}</p>
+        <h2 className="font-display text-[34px] leading-tight text-primary">{e.name}</h2>
+        <p className="font-display text-[16px] italic text-muted-foreground">{e.venue}</p>
+        {live && <p className="mt-1 flex items-center justify-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-positive"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-positive" />Under way</p>}
+      </header>
+
+      <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+        <div className="border-b px-4 py-2.5">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">The course</p>
+          <p className="font-display text-[18px] leading-tight text-primary">{c ? c.name : e.venue.split(',')[0]}</p>
+          <p className="text-[13px] text-muted-foreground">{c ? `${c.tee} tees` : 'Tees to be set by the commissioner'}</p>
         </div>
-        {live ? <span className="mb-1 flex shrink-0 items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-positive"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-positive" />Live</span>
-          : done ? <span className="mb-1 shrink-0 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Complete</span> : null}
-      </div>
-      <MatchList>{views.map(v => <MatchRow key={v.slot.id} v={v} season={season} />)}</MatchList>
-    </section>
+        {c && (
+          <div className="grid grid-cols-4 divide-x">
+            <Stat label="Par" value={String(c.par)} />
+            <Stat label="Yards" value={c.yards ? c.yards.toLocaleString() : '—'} />
+            <Stat label="Rating" value={c.rating.toFixed(1)} />
+            <Stat label="Slope" value={String(c.slope)} />
+          </div>
+        )}
+        <div className="grid grid-cols-3 divide-x border-t bg-secondary/30">
+          <Stat label="Max index" value={season.maxIndex != null ? showIndex(season.maxIndex) : 'None'} />
+          <Stat label="Allowance" value={`${season.allowance}%`} />
+          <Stat label="Format" value="Best ball" />
+        </div>
+      </section>
+
+      {e.about && (
+        <section className="space-y-3 px-1">
+          {e.about.split(/\n\s*\n/).map((para, i) => (
+            <p key={i} className={i === 0 ? 'text-[15px] leading-relaxed first-letter:float-left first-letter:mr-1.5 first-letter:font-display first-letter:text-[44px] first-letter:leading-[0.85] first-letter:text-primary' : 'text-[15px] leading-relaxed'}>{para}</p>
+          ))}
+        </section>
+      )}
+
+      {shown.length > 0 && (
+        <section className="space-y-1.5">
+          <h3 className="px-0.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Matches</h3>
+          <MatchList>{shown.map(v => <MatchRow key={v.slot.id} v={v} season={season} />)}</MatchList>
+        </section>
+      )}
+    </article>
   )
 }

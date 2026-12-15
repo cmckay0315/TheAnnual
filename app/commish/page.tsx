@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { PinGate } from '@/components/commish/pin-gate'
 import { GhinSearch } from '@/components/commish/ghin-search'
+import { EventEditor } from '@/components/commish/event-editor'
+import { seasonEvents, showIndex } from '@/lib/events'
 import { api, authHeaders, formatDate, setPin } from '@/lib/client'
 import { resolveBracket, teamLabel } from '@/lib/bracket'
 import { newId } from '@/lib/ids'
@@ -147,8 +149,19 @@ function Admin() {
           <label className="flex items-center justify-between gap-3 text-sm font-medium">Handicap allowance %
             <Input aria-label="Allowance" inputMode="numeric" className="h-10 w-20 text-center" defaultValue={season.allowance} onBlur={e => Number(e.target.value) !== season.allowance && save({ allowance: Number(e.target.value) })} />
           </label>
-          <p className="text-xs text-muted-foreground">Two-man best ball, net match play. Each course handicap × allowance, then strokes off the low man of the four. Applies to matches whose handicaps haven&rsquo;t been frozen yet.</p>
+          <label className="flex items-center justify-between gap-3 text-sm font-medium">Max handicap index
+            <Input aria-label="Max index" inputMode="decimal" placeholder="None" className="h-10 w-20 text-center" defaultValue={season.maxIndex ?? ''}
+              onBlur={e => { const v = e.target.value.trim() === '' ? null : Number(e.target.value); if (v !== (season.maxIndex ?? null) && (v === null || Number.isFinite(v))) save({ maxIndex: v }, v === null ? 'No max index.' : `Max index ${showIndex(v)}.`) }} />
+          </label>
+          <p className="text-xs text-muted-foreground">Two-man best ball, net match play. A player above the max index plays off the max. Each course handicap × allowance, then strokes off the low man of the four. Applies to matches whose handicaps haven&rsquo;t been frozen yet.</p>
         </Card>
+      </Section>
+      <Section title="Events">
+        <div className="space-y-3">
+          {seasonEvents(season).map((ev, i, all) => (
+            <EventEditor key={ev.id} event={ev} onSave={next => save({ events: all.map((x, j) => (j === i ? next : x)) }, `${next.name} saved.`)} />
+          ))}
+        </div>
       </Section>
       <Section title="Try it out">
         <Card className="space-y-2 p-4">

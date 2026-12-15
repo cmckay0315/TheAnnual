@@ -28,7 +28,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     const match = await updateMatch(params.id, cur => {
       const next = { ...cur, scores: { ...cur.scores } }
       if (!next.players.length || next.teamIds.join() !== teams.map(t => t.id).join()) {
-        next.players = freezeMatchPlayers(teams, season.players, next.course, season.allowance, next.players)
+        next.players = freezeMatchPlayers(teams, season.players, next.course, season.allowance, next.players, season.maxIndex ?? null)
         next.teamIds = teams.map(t => t.id)
       }
       for (const [pid, raw] of Object.entries(body.scores ?? {})) {

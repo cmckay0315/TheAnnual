@@ -45,7 +45,7 @@ export async function PUT(req: Request, { params }: P) {
       if (body.winnerOverride === null || teams.some(t => t.id === body.winnerOverride)) next.winnerOverride = body.winnerOverride
       // Handicaps freeze once both teams and the course are known; "refresh" pulls the roster again.
       if (teams.length === 2 && (course !== undefined || body.refreezeHandicaps === true || !cur.players.length)) {
-        next.players = freezeMatchPlayers(teams, season.players, next.course, season.allowance, body.refreezeHandicaps === true ? [] : cur.players)
+        next.players = freezeMatchPlayers(teams, season.players, next.course, season.allowance, body.refreezeHandicaps === true ? [] : cur.players, season.maxIndex ?? null)
         next.teamIds = teams.map(t => t.id)
       }
       if (body.strokes && typeof body.strokes === 'object') {

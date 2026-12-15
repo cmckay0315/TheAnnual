@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { PinGate } from '@/components/commish/pin-gate'
+import { seasonEvents } from '@/lib/events'
 import { CoursePicker } from '@/components/commish/course-picker'
 import { api } from '@/lib/client'
 import { resolveBracket, teamLabel } from '@/lib/bracket'
@@ -50,7 +51,15 @@ function Editor({ id }: { id: string }) {
         </Card>
       </Section>
       <Section title="Course">
-        <Card className="p-4"><CoursePicker value={m.course} onSave={course => save({ course })} /></Card>
+        <Card className="space-y-3 p-4">
+          {(() => {
+            const ev = seasonEvents(season).find(e => e.slots.includes(id) && e.course)
+            return ev?.course && ev.course.name + ev.course.tee !== (m.course ? m.course.name + m.course.tee : '')
+              ? <button onClick={() => save({ course: ev.course, venue: m.venue || ev.venue })} className="w-full rounded-xl border border-gold/50 bg-gold-soft/50 px-3 py-2.5 text-left text-sm active:bg-gold-soft"><span className="font-semibold">Use {ev.name}&rsquo;s course</span><span className="block text-xs text-muted-foreground">{ev.course.name} · {ev.course.tee} tees</span></button>
+              : null
+          })()}
+          <CoursePicker value={m.course} onSave={course => save({ course })} />
+        </Card>
       </Section>
       {ready && m.players.length > 0 && (
         <Section title="Strokes (frozen)" action={<button onClick={() => confirm('Pull every player’s current index from the roster?') && save({ refreezeHandicaps: true })} className="flex items-center gap-1 text-sm font-semibold text-primary"><RefreshCw className="h-3.5 w-3.5" />From roster</button>}>

@@ -56,7 +56,7 @@ export function CoursePicker({ value, onSave }: { value: EventCourse | null; onS
           <p className="font-semibold">{picked.name}: pick the tee</p>
           <div className="divide-y rounded-xl border">
             {picked.tees.map(t => (
-              <button key={t.id} onClick={() => { onSave({ ghinCourseId: picked.id, name: picked.name, tee: `${t.name}${t.gender === 'Female' ? ' (W)' : ''}`, rating: t.rating, slope: t.slope, par: t.par, holes: t.holes }); setPicked(null) }}
+              <button key={t.id} onClick={() => { onSave({ ghinCourseId: picked.id, name: picked.name, tee: `${t.name}${t.gender === 'Female' ? ' (W)' : ''}`, rating: t.rating, slope: t.slope, par: t.par, yards: t.yards, holes: t.holes }); setPicked(null) }}
                 className="flex w-full items-center justify-between px-3 py-2.5 text-left active:bg-secondary">
                 <span className="font-medium">{t.name}{t.gender === 'Female' ? ' (W)' : ''}</span>
                 <span className="text-sm text-muted-foreground tabular">{t.yards ? `${t.yards} yds · ` : ''}{t.rating}/{t.slope}</span>

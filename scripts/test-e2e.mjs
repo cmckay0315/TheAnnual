@@ -9,7 +9,8 @@ const only = process.argv.slice(2)
 const files = readdirSync('tests/e2e').filter(f => f.endsWith('.js') && (!only.length || only.includes(f.replace(/\.js$/, '')))).sort()
 mkdirSync('tests/.shots', { recursive: true })
 
-if (!existsSync('.next/BUILD_ID') || process.env.REBUILD) {
+// Always build first, so the tests never run against an old build.
+if (!process.env.SKIP_BUILD) {
   console.log('Building…')
   const b = spawnSync('npx', ['next', 'build'], { stdio: 'inherit' })
   if (b.status !== 0) process.exit(1)

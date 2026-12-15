@@ -20,6 +20,11 @@ const mp = freezeMatchPlayers([teams[0], teams[7]], players, course, 90)
 assert.deepEqual(mp.map(p => p.courseHandicap), [0, 1, 15, 16])
 assert.deepEqual(mp.map(p => p.strokes), [0, 1, 14, 14])
 
+// Max index 10: the 14 and 15 play off 10 (course 11), but their real index is kept.
+const capped = freezeMatchPlayers([teams[0], teams[7]], players, course, 100, [], 10)
+assert.deepEqual(capped.map(p => p.courseHandicap), [0, 1, 11, 11])
+assert.deepEqual(capped.map(p => p.handicapIndex), [0, 1, 14, 15])
+
 // Team A wins the first 4 holes and halves the rest: 4 up with 3 left after 15 → "4 & 3".
 function play(a: Team, b: Team, aWins: number, id = 'W1A'): Match {
   const m = emptyMatch(id, 'current')

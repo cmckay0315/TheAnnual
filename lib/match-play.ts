@@ -9,13 +9,14 @@ export function courseHandicap(index: number | null, course: EventCourse | null)
 
 // Four-ball match play: each course handicap × allowance (rounded), then everyone plays off the
 // low man of the four.
-export function freezeMatchPlayers(teams: Team[], roster: Player[], course: EventCourse | null, allowance: number, keep: MatchPlayer[] = []): MatchPlayer[] {
+export function freezeMatchPlayers(teams: Team[], roster: Player[], course: EventCourse | null, allowance: number, keep: MatchPlayer[] = [], maxIndex: number | null = null): MatchPlayer[] {
   const rows = teams.flatMap(t => t.playerIds).flatMap(id => {
     const p = roster.find(x => x.id === id)
     if (!p) return []
     const old = keep.find(k => k.playerId === id)
     const index = old ? old.handicapIndex : p.handicapIndex
-    const ch = courseHandicap(index, course)
+    // The season's max index caps what a player plays off; the real index is kept for display.
+    const ch = courseHandicap(index != null && maxIndex != null ? Math.min(index, maxIndex) : index, course)
     return [{ playerId: id, name: p.name, handicapIndex: index, courseHandicap: ch, allowed: Math.round((ch * allowance) / 100) }]
   })
   const low = rows.length ? Math.min(...rows.map(r => r.allowed)) : 0

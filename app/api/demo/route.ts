@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic'
 import { NextResponse } from 'next/server'
 import { isCommish } from '@/lib/auth'
 import { resetAll, saveMatch, saveSeason } from '@/lib/store'
+import { DEFAULT_EVENTS } from '@/lib/events'
 import { demoMatches, demoSeason, DEMO_COURSE } from '@/lib/demo'
 import { getCourseTees, isFailure } from '@/lib/ghin'
 import { denied, fail } from '@/lib/api'
@@ -21,9 +22,9 @@ export async function POST(req: Request) {
     if (process.env.GHIN_EMAIL) {
       const r = await getCourseTees(5648).catch(() => null)
       const tee = r && !isFailure(r) ? r.tees.find(t => t.holes.length === 18 && t.gender === 'Male') : null
-      if (tee) course = { ghinCourseId: 5648, name: 'The Plantation', tee: tee.name, rating: tee.rating, slope: tee.slope, par: tee.par, holes: tee.holes }
+      if (tee) course = { ghinCourseId: 5648, name: 'The Plantation', tee: tee.name, rating: tee.rating, slope: tee.slope, par: tee.par, yards: tee.yards, holes: tee.holes }
     }
-    const season = demoSeason()
+    const season = { ...demoSeason(), events: DEFAULT_EVENTS.map(e => (e.id === 'opening' ? { ...e, when: 'Sat, Jan 16', course } : e)) }
     await saveSeason(season)
     for (const m of demoMatches(season, course)) await saveMatch(m)
     return NextResponse.json({ ok: true })

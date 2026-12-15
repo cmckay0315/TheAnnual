@@ -97,19 +97,35 @@ const shots = process.argv[2] || 'tests/.shots'
 
   // Winner into Match 5, loser into Match 7 (losers bracket)
   await p2.waitForTimeout(500)
-  await p2.goto(`${BASE}/events`)
+  await p2.goto(BASE)
   await p2.getByRole('link', { name: /^Match 5: The Pros v TBD/ }).first().waitFor()
+  await p2.getByRole('tab', { name: 'Losers bracket' }).click()
   await p2.getByRole('link', { name: /^Match 7: Kay \/ Lowe v TBD/ }).first().waitFor()
+  await p2.getByRole('link', { name: 'Events' }).click()
+  await p2.getByRole('article', { name: 'Opening Day' }).getByRole('link', { name: /^Match 1: The Pros v Kay \/ Lowe/ }).waitFor()
 
   // Commissioner forfeit: seed 5 (Ames / Lane) beats seed 4 in Match 2 → Match 5 is The Pros v seed 5
   await page.goto(`${BASE}/commish/matches/W1B`)
   await page.getByRole('button', { name: 'Ames / Lane won' }).click()
   await page.getByRole('button', { name: '✓ Ames / Lane won' }).waitFor()
-  await p2.reload()
+  await p2.goto(BASE)
   await p2.getByRole('link', { name: /^Match 5: The Pros v Ames \/ Lane/ }).first().waitFor()
   await p2.screenshot({ path: `${shots}/events-after.png`, fullPage: true })
   await p2.getByRole('link', { name: 'Teams' }).click()
   await p2.getByText('Chris Mack').waitFor()
+
+  // Commissioner sets a max index and writes up the finale; Events shows both
+  await page.goto(`${BASE}/commish`)
+  await page.getByLabel('Max index').fill('18')
+  await page.getByLabel('Max index').blur()
+  await page.getByText('Max index 18.0.').waitFor()
+  await page.getByLabel('The Finale about').fill('Thirty-six holes at Pine Valley.')
+  await page.getByLabel('The Finale about').blur()
+  await page.getByText('The Finale saved.').waitFor()
+  await p2.goto(`${BASE}/events`)
+  const fin = p2.getByRole('article', { name: 'The Finale' })
+  await fin.getByText('Thirty-six holes at Pine Valley.').waitFor()
+  assert.match(await fin.textContent(), /Max index18\.0/)
 
   assert.deepEqual(errors, [])
   await browser.close()
