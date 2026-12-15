@@ -26,7 +26,7 @@ Firebase App Hosting serves the app and deploys every push to `main`; Firestore 
 3. **App Hosting** → Get started → connect GitHub `cmckay0315/TheAnnual`, live branch `main`,
    backend name `the-annual`.
 4. Add three secrets to the backend: `COMMISSIONER_PIN`, `GHIN_EMAIL`, `GHIN_PASSWORD`
-   (see `apphosting.yaml`), then roll out again.
+   in App Hosting → the-annual → Settings → Environment (type: Secret), then roll out again.
 5. Check `https://<your-app>/api/health`: db ok, PIN and GHIN set.
 
 Local dev without Firebase: `LOCAL_STORE=1 npm run dev` (data in `.data/db.json`).
