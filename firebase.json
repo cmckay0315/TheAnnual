@@ -1,17 +1,21 @@
 {
-  "firestore": {
-    "rules": "firestore.rules"
-  },
+  "firestore": { "rules": "firestore.rules" },
   "hosting": {
     "site": "theannual",
-    "public": "hosting",
+    "public": "out",
+    "cleanUrls": true,
+    "trailingSlash": false,
     "rewrites": [
-      { "source": "**", "run": { "serviceId": "the-annual", "region": "us-central1" } }
+      { "source": "/api/**", "run": { "serviceId": "the-annual", "region": "us-central1" } }
+    ],
+    "headers": [
+      { "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+      { "source": "/_next/static/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
     ]
   },
   "apphosting": {
     "backendId": "the-annual",
     "rootDir": "/",
-    "ignore": ["node_modules", ".git", ".next", ".data", "tests/.shots", "hosting"]
+    "ignore": ["node_modules", ".git", ".next", ".data", "tests/.shots", "out"]
   }
 }

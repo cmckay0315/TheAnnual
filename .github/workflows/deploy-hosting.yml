@@ -1,13 +1,16 @@
-# Publishes the short address (theannual.web.app). Firebase Hosting serves nothing itself: every
-# visit is handed to the App Hosting backend, which App Hosting builds on its own on each push.
-# Only reruns when the hosting setup changes. Needs the FIREBASE_SERVICE_ACCOUNT secret, as Big Stick does.
+# Publishes the pages to theannual.web.app on every push to main: they're built as plain files
+# and Firebase Hosting serves them. Only /api/** (GHIN, scores, saving) goes to the App Hosting
+# server, which rebuilds on its own and isn't needed for page changes.
 name: Publish theannual.web.app
 
 on:
   push:
     branches: [main]
-    paths: [firebase.json, hosting/**, firestore.rules, .github/workflows/deploy-hosting.yml]
   workflow_dispatch:
+
+concurrency:
+  group: hosting
+  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -17,11 +20,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextcache-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: nextcache-${{ hashFiles('package-lock.json') }}-
+      - run: npm ci --no-audit --no-fund
+      - run: scripts/build-static.sh
       - name: Deploy hosting
         env:
           SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          npx -y firebase-tools@latest hosting:sites:create theannual --project theannual-13 --non-interactive || true
           npx -y firebase-tools@latest deploy --only hosting --project theannual-13 --non-interactive

@@ -29,10 +29,12 @@ Firebase App Hosting serves the app and deploys every push to `main`; Firestore 
    in App Hosting → the-annual → Settings → Environment (type: Secret), then roll out again.
 5. Check `https://theannual.web.app/api/health`: db ok, PIN and GHIN set.
 
-**Short address** (`theannual.web.app`): Firebase Hosting hands every visit to the App Hosting backend
-(`firebase.json` rewrite to the Cloud Run service `the-annual`). `.github/workflows/deploy-hosting.yml`
-publishes it with the `FIREBASE_SERVICE_ACCOUNT` GitHub secret. That service account needs the Cloud Run
-Viewer role, and the `the-annual` Cloud Run service needs `allUsers` as Cloud Run Invoker.
+**How it's served** (`theannual.web.app`): the pages are plain files (`scripts/build-static.sh`,
+a Next static export) that `.github/workflows/deploy-hosting.yml` publishes to Firebase Hosting on
+every push to main, in about a minute. Only `/api/**` (GHIN, scores, saving) is sent to the App Hosting
+backend (Cloud Run service `the-annual`), which App Hosting rebuilds by itself; page changes don't wait
+for it. The workflow uses the `FIREBASE_SERVICE_ACCOUNT` secret (needs Cloud Run Viewer), and the Cloud
+Run service has `allUsers` as Cloud Run Invoker.
 
 Local dev without Firebase: `LOCAL_STORE=1 npm run dev` (data in `.data/db.json`).
 
