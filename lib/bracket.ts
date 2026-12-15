@@ -86,3 +86,12 @@ export function teamLabel(t: Team | null, season: Season): string {
   if (!t) return 'TBD'
   return t.name || t.playerIds.map(id => season.players.find(p => p.id === id)?.name.split(' ').slice(-1)[0]).join(' / ')
 }
+
+// What a not-yet-known team slot says: "Winner M5", "Loser M11", or the seed.
+export function sourceLabel(slot: Slot, side: 0 | 1): string {
+  const src = side === 0 ? slot.a : slot.b
+  if ('seed' in src) return `Seed ${src.seed}`
+  const id = 'winner' in src ? src.winner : src.loser
+  const n = SLOTS.find(x => x.id === id)?.label.replace('Match ', 'M') ?? id
+  return `${'winner' in src ? 'Winner' : 'Loser'} ${n}`
+}

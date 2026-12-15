@@ -64,11 +64,11 @@ const shots = process.argv[2] || 'tests/.shots'
   p2.on('pageerror', e => errors.push(e.message))
   await p2.goto(BASE)
   await p2.getByText('Winners bracket').waitFor()
-  await p2.getByText('Pine Valley, NJ').first().waitFor()
+  await p2.getByText('The Final', { exact: true }).waitFor()
   await p2.screenshot({ path: `${shots}/home.png`, fullPage: true })
 
   // Seed 2's code can't score Match 1; seed 8's can.
-  await p2.getByRole('link', { name: /^Match 1:/ }).click()
+  await p2.getByRole('link', { name: /^Match 1:/ }).first().click()
   await p2.getByLabel('Team code').fill(code2)
   await p2.getByRole('button', { name: 'Start scoring' }).click()
   await p2.getByText('isn’t for either team').waitFor()
@@ -98,15 +98,15 @@ const shots = process.argv[2] || 'tests/.shots'
   // Winner into Match 5, loser into Match 7 (losers bracket)
   await p2.waitForTimeout(500)
   await p2.goto(BASE)
-  await p2.getByRole('link', { name: /^Match 5: The Pros v TBD/ }).waitFor()
-  await p2.getByRole('link', { name: /^Match 7: Kay \/ Lowe v TBD/ }).waitFor()
+  await p2.getByRole('link', { name: /^Match 5: The Pros v TBD/ }).first().waitFor()
+  await p2.getByRole('link', { name: /^Match 7: Kay \/ Lowe v TBD/ }).first().waitFor()
 
   // Commissioner forfeit: seed 5 (Ames / Lane) beats seed 4 in Match 2 → Match 5 is The Pros v seed 5
   await page.goto(`${BASE}/commish/matches/W1B`)
   await page.getByRole('button', { name: 'Ames / Lane won' }).click()
   await page.getByRole('button', { name: '✓ Ames / Lane won' }).waitFor()
   await p2.reload()
-  await p2.getByRole('link', { name: /^Match 5: The Pros v Ames \/ Lane/ }).waitFor()
+  await p2.getByRole('link', { name: /^Match 5: The Pros v Ames \/ Lane/ }).first().waitFor()
   await p2.screenshot({ path: `${shots}/home-after.png`, fullPage: true })
 
   assert.deepEqual(errors, [])

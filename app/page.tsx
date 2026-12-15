@@ -6,6 +6,7 @@ import { Settings, Trophy } from 'lucide-react'
 import { Section, Spinner } from '@/components/shell'
 import { Card } from '@/components/ui/card'
 import { MatchRow } from '@/components/match-row'
+import { Bracket } from '@/components/bracket'
 import { api } from '@/lib/client'
 import { cacheSeason, cachedSeason } from '@/lib/pending-holes'
 import { champion, losses, resolveBracket, teamLabel } from '@/lib/bracket'
@@ -25,7 +26,9 @@ export default function Home() {
 
   const views = data ? resolveBracket(data.season, data.matches) : []
   const champ = data ? champion(views) : null
-  const rounds = (side: string) => Array.from(new Set(views.filter(v => v.slot.side === side).map(v => v.slot.round)))
+  // Matches being played now, then the next ones with both teams known (soonest date first).
+  const soon = views.filter(v => v.needed && v.teams[0] && v.teams[1] && !v.state?.decided)
+    .sort((a, b) => (b.state?.thru ? 1 : 0) - (a.state?.thru ? 1 : 0) || (a.match.date ?? '9').localeCompare(b.match.date ?? '9')).slice(0, 4)
   return (
     <main className="pb-10">
       <header className="relative bg-[#f7f6f2] pt-safe">
@@ -44,16 +47,12 @@ export default function Home() {
         )}
         {data && data.season.teams.length === 8 && (
           <>
-            {[['winners', 'Winners bracket'], ['losers', 'Losers bracket'], ['final', 'The Final']].map(([side, title]) => (
-              <Section key={side} title={title}>
-                {rounds(side).map(r => (
-                  <div key={r} className="space-y-2">
-                    {side !== 'final' && <p className="px-1 pt-1 text-sm font-semibold">{r}</p>}
-                    {views.filter(v => v.slot.round === r).map(v => <MatchRow key={v.slot.id} v={v} season={data.season} />)}
-                  </div>
-                ))}
+            <Bracket views={views} season={data.season} />
+            {soon.length > 0 && (
+              <Section title="Live & up next">
+                <div className="space-y-2">{soon.map(v => <MatchRow key={v.slot.id} v={v} season={data.season} />)}</div>
               </Section>
-            ))}
+            )}
             <Section title="Teams">
               <Card className="divide-y">
                 {[...data.season.teams].sort((a, b) => a.seed - b.seed).map(t => {
