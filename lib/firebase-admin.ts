@@ -2,7 +2,7 @@ import { createPrivateKey } from 'node:crypto'
 import { initializeApp, getApps, cert } from 'firebase-admin/app'
 import { getFirestore, type Firestore } from 'firebase-admin/firestore'
 
-// Vercel stores env values literally and phones mangle long pastes, so rebuild the PEM from its
+// Hosts store env values literally and phones mangle long pastes, so rebuild the PEM from its
 // base64 body: this survives JSON quotes, "\n" escapes, line breaks turned into spaces, a pasted
 // service-account JSON file, and missing BEGIN/END lines.
 export function normalizePrivateKey(raw: string | undefined): string | undefined {
@@ -63,7 +63,7 @@ export function describeDbError(err: unknown): string {
   const e = err as { message?: string; code?: number | string }
   const msg = e?.message ?? String(err)
   if (msg === 'FIREBASE_SETUP_MISSING') return 'Server is missing FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL or FIREBASE_PRIVATE_KEY.'
-  if (msg === 'FIREBASE_KEY_TRUNCATED') return "Server's FIREBASE_PRIVATE_KEY is cut off — only part of the key was pasted. Copy the whole private_key value (it ends with END PRIVATE KEY) into Vercel again, ideally from a computer."
+  if (msg === 'FIREBASE_KEY_TRUNCATED') return "Server's FIREBASE_PRIVATE_KEY is cut off — only part of the key was pasted. Copy the whole private_key value (it ends with END PRIVATE KEY) into the server settings again, ideally from a computer."
   if (msg === 'FIREBASE_KEY_UNREADABLE' || /private key|PEM|DECODER|asn1/i.test(msg)) return "Server's FIREBASE_PRIVATE_KEY can't be read. Paste the private_key value from the service-account JSON again."
   if (e?.code === 5 || /NOT_FOUND/.test(msg)) return 'Firestore database not found. Create a Firestore database (Native mode) in the Firebase console for this project.'
   if (e?.code === 7 || /PERMISSION_DENIED/.test(msg)) return 'The service account is not allowed to use Firestore. Check FIREBASE_PROJECT_ID matches the service account’s project.'
