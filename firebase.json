@@ -2,9 +2,16 @@
   "firestore": {
     "rules": "firestore.rules"
   },
+  "hosting": {
+    "site": "theannual",
+    "public": "hosting",
+    "rewrites": [
+      { "source": "**", "run": { "serviceId": "the-annual", "region": "us-central1" } }
+    ]
+  },
   "apphosting": {
     "backendId": "the-annual",
     "rootDir": "/",
-    "ignore": ["node_modules", ".git", ".next", ".data", "tests/.shots"]
+    "ignore": ["node_modules", ".git", ".next", ".data", "tests/.shots", "hosting"]
   }
 }
