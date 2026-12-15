@@ -97,7 +97,7 @@ const shots = process.argv[2] || 'tests/.shots'
 
   // Winner into Match 5, loser into Match 7 (losers bracket)
   await p2.waitForTimeout(500)
-  await p2.goto(BASE)
+  await p2.goto(`${BASE}/events`)
   await p2.getByRole('link', { name: /^Match 5: The Pros v TBD/ }).first().waitFor()
   await p2.getByRole('link', { name: /^Match 7: Kay \/ Lowe v TBD/ }).first().waitFor()
 
@@ -107,7 +107,9 @@ const shots = process.argv[2] || 'tests/.shots'
   await page.getByRole('button', { name: '✓ Ames / Lane won' }).waitFor()
   await p2.reload()
   await p2.getByRole('link', { name: /^Match 5: The Pros v Ames \/ Lane/ }).first().waitFor()
-  await p2.screenshot({ path: `${shots}/home-after.png`, fullPage: true })
+  await p2.screenshot({ path: `${shots}/events-after.png`, fullPage: true })
+  await p2.getByRole('link', { name: 'Teams' }).click()
+  await p2.getByText('Chris Mack').waitFor()
 
   assert.deepEqual(errors, [])
   await browser.close()

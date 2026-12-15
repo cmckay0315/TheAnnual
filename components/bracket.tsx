@@ -25,20 +25,16 @@ const LOSERS: Col[] = [
 
 const ROW = 40 // px per grid row; a first-round box spans two
 
-export function Bracket({ views, season }: { views: SlotView[]; season: Season }) {
-  return (
-    <div className="space-y-5">
-      <Tree title="Winners bracket" cols={WINNERS} rows={8} views={views} season={season} />
-      <Tree title="Losers bracket" cols={LOSERS} rows={4} views={views} season={season} />
-    </div>
-  )
+export function Bracket({ views, season, side }: { views: SlotView[]; season: Season; side: 'winners' | 'losers' }) {
+  return side === 'winners'
+    ? <Tree title="Winners bracket" cols={WINNERS} rows={8} views={views} season={season} />
+    : <Tree title="Losers bracket" cols={LOSERS} rows={4} views={views} season={season} />
 }
 
 function Tree({ title, cols, rows, views, season }: { title: string; cols: Col[]; rows: number; views: SlotView[]; season: Season }) {
   return (
-    <div>
-      <h2 className="mb-1 px-0.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{title}</h2>
-      <div className="-mx-4 overflow-x-auto no-scrollbar px-4 pb-1">
+    <div aria-label={title}>
+      <div className="-mx-5 overflow-x-auto no-scrollbar px-5 pb-1">
         <div className="flex gap-5" style={{ width: 'max-content' }}>
           {cols.map((col, ci) => (
             <div key={col.title} className="w-[156px] shrink-0">

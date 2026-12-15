@@ -5,7 +5,7 @@ import { ChevronLeft } from 'lucide-react'
 export function Banner({ back, right }: { back?: string; right?: React.ReactNode }) {
   return (
     <div className="relative mx-auto max-w-lg px-5 pt-safe">
-      <Link href="/" aria-label="Home"><img src="/annual.webp" alt="The Annual" className="mx-auto block w-full pt-3" /></Link>
+      <Link href="/" aria-label="Home"><img src="/annual.webp" alt="The Annual" className="mx-auto block w-[88%] pt-3" /></Link>
       {back && (
         <Link href={back} aria-label="Back" className="absolute left-4 top-[max(env(safe-area-inset-top),0.75rem)] grid h-9 w-9 place-items-center rounded-full bg-secondary/80 text-primary active:bg-border">
           <ChevronLeft className="h-5 w-5" />
