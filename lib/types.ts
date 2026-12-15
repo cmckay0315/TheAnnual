@@ -4,7 +4,7 @@ export interface CourseHole {
   strokeIndex: number
 }
 
-// A member of the season. The index here is the latest known; each event freezes its own copy.
+// A member of the season. The index here is the latest known; each match freezes its own copy.
 export interface Player {
   id: string
   name: string
@@ -12,15 +12,22 @@ export interface Player {
   handicapIndex: number | null
 }
 
+// One of the season's eight two-man teams. Seed 1–8 sets the opening-day draw.
+export interface Team {
+  id: string
+  name: string
+  playerIds: string[]
+  code: string
+  seed: number
+}
+
 export interface Season {
   id: string
   name: string
   year: number
   players: Player[]
-  // Points for 1st, 2nd, 3rd… place in an event. Ties split the points of the places they cover.
-  pointsTable: number[]
-  // Count only each player's best N events (null: all of them).
-  bestOf: number | null
+  teams: Team[]
+  allowance: number // percent of course handicap, strokes then given off the low man
 }
 
 export interface EventCourse {
@@ -33,37 +40,27 @@ export interface EventCourse {
   holes: CourseHole[]
 }
 
-// A player's handicap as it was when the event was set up, so standings never shift afterwards.
-export interface EventPlayer {
+// A player's handicap as frozen for one match.
+export interface MatchPlayer {
   playerId: string
   name: string
   handicapIndex: number | null
   courseHandicap: number
-  // Course handicap with the allowance applied: the strokes they actually get.
-  playingHandicap: number
+  // Strokes received in this match: course handicap × allowance, off the low man.
+  strokes: number
 }
 
-export interface EventTeam {
-  id: string
-  name: string
-  playerIds: string[]
-  code: string
-}
-
-export type EventStatus = 'setup' | 'live' | 'final'
-
-export interface GolfEvent {
-  id: string
+// A bracket slot's stored state. Who plays comes from the bracket (lib/bracket.ts).
+export interface Match {
+  id: string // slot id, e.g. W1A
   seasonId: string
-  name: string
-  date: string // YYYY-MM-DD
+  date: string | null // YYYY-MM-DD
+  venue: string
   course: EventCourse | null
-  allowance: number // percent of course handicap, e.g. 85
-  bestBalls: number // net balls that count per hole
-  players: EventPlayer[]
-  teams: EventTeam[]
-  // scores[playerId][hole-1] = gross, null when not entered
-  scores: Record<string, (number | null)[]>
-  status: EventStatus
+  players: MatchPlayer[]
+  teamIds: string[] // the two teams the handicaps were frozen for
+  scores: Record<string, (number | null)[]> // scores[playerId][hole-1] = gross
+  // Set by the commissioner for a playoff after all square, a concession or a forfeit.
+  winnerOverride: string | null
   updatedAt?: number
 }

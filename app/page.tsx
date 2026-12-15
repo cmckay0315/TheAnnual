@@ -2,79 +2,75 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ChevronRight, Settings } from 'lucide-react'
-import { Header, Section, Spinner, StatusBadge } from '@/components/shell'
+import { Settings, Trophy } from 'lucide-react'
+import { Section, Spinner } from '@/components/shell'
 import { Card } from '@/components/ui/card'
-import { api, formatDate } from '@/lib/client'
-import { formatToPar, leaderboard, seasonStandings } from '@/lib/best-ball'
+import { MatchRow } from '@/components/match-row'
+import { api } from '@/lib/client'
+import { cacheSeason, cachedSeason } from '@/lib/pending-holes'
+import { champion, losses, resolveBracket, teamLabel } from '@/lib/bracket'
 import { cn } from '@/lib/utils'
-import type { GolfEvent, Season } from '@/lib/types'
+import type { Match, Season } from '@/lib/types'
+
+type Data = { season: Season; matches: Match[] }
 
 export default function Home() {
-  const [data, setData] = useState<{ season: Season; events: GolfEvent[] } | null>(null)
+  const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState('')
-  useEffect(() => { api.season().then(setData, e => setError(e.message)) }, [])
+  useEffect(() => {
+    const c = cachedSeason<Data>()
+    if (c) setData(c)
+    api.season().then(d => { cacheSeason(d); setData(d) }, e => { if (!c) setError(e.message) })
+  }, [])
 
-  const standings = data ? seasonStandings(data.season, data.events) : []
-  const finals = data?.events.filter(e => e.status === 'final').length ?? 0
+  const views = data ? resolveBracket(data.season, data.matches) : []
+  const champ = data ? champion(views) : null
+  const rounds = (side: string) => Array.from(new Set(views.filter(v => v.slot.side === side).map(v => v.slot.round)))
   return (
     <main className="pb-10">
-      <Header sub="Season standings" title={data?.season.name ?? 'The Annual'}
-        right={<Link href="/commish" aria-label="Commissioner" className="grid h-10 w-10 place-items-center rounded-full active:bg-white/10"><Settings className="h-5 w-5" /></Link>} />
+      <header className="relative bg-[#f7f6f2] pt-safe">
+        <img src="/annual.jpg" alt={data?.season.name ?? 'The Annual'} className="mx-auto block w-full max-w-lg" />
+        <Link href="/commish" aria-label="Commissioner" className="absolute right-3 top-[max(env(safe-area-inset-top),0.75rem)] grid h-10 w-10 place-items-center rounded-full text-primary/70 active:bg-black/5"><Settings className="h-5 w-5" /></Link>
+      </header>
       <div className="mx-auto max-w-lg space-y-6 px-4 pt-5">
         {error && <p className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
         {!data && !error && <Spinner />}
-        {data && (
+        {data && data.season.teams.length < 8 && <Card className="p-5 text-sm text-muted-foreground">The draw isn&rsquo;t set yet. The commissioner sets the eight teams from the gear icon.</Card>}
+        {champ && data && (
+          <Card className="fairway flex items-center gap-3 p-5 text-primary-foreground">
+            <Trophy className="h-8 w-8 text-gold-soft" />
+            <div><p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-soft/80">{data.season.year} Champions</p><p className="font-display text-2xl">{teamLabel(champ, data.season)}</p></div>
+          </Card>
+        )}
+        {data && data.season.teams.length === 8 && (
           <>
-            <Section title="Events">
-              {data.events.length === 0 && <Card className="p-5 text-sm text-muted-foreground">No events yet. The commissioner adds them from the gear icon.</Card>}
-              <div className="space-y-2">
-                {data.events.map(e => <EventRow key={e.id} event={e} />)}
-              </div>
-            </Section>
-            <Section title="Standings" action={<span className="text-xs text-muted-foreground">{finals} final{finals === 1 ? '' : 's'}{data.season.bestOf ? ` · best ${data.season.bestOf}` : ''}</span>}>
-              <Card className="overflow-hidden">
-                {standings.length === 0 ? <p className="p-5 text-sm text-muted-foreground">No players yet.</p> : (
-                  <table className="w-full text-[14px] tabular" aria-label="Season standings">
-                    <thead><tr className="border-b text-[11px] uppercase tracking-wider text-muted-foreground">
-                      <th className="w-10 py-2 pl-4 text-left font-semibold">Pos</th><th className="text-left font-semibold">Player</th>
-                      <th className="font-semibold">Ev</th><th className="font-semibold">W</th><th className="pr-4 text-right font-semibold">Pts</th>
-                    </tr></thead>
-                    <tbody>
-                      {standings.map(s => (
-                        <tr key={s.playerId} className="border-b last:border-0">
-                          <td className="py-2.5 pl-4 text-muted-foreground">{s.played ? (standings.filter(o => o.position === s.position).length > 1 ? `T${s.position}` : s.position) : '–'}</td>
-                          <td className="font-medium">{s.name}</td>
-                          <td className="text-center text-muted-foreground">{s.played}</td>
-                          <td className="text-center text-muted-foreground">{s.wins || ''}</td>
-                          <td className={cn('pr-4 text-right font-display text-[17px]', s.position === 1 && s.points > 0 && 'text-gold')}>{s.points}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
+            {[['winners', 'Winners bracket'], ['losers', 'Losers bracket'], ['final', 'The Final']].map(([side, title]) => (
+              <Section key={side} title={title}>
+                {rounds(side).map(r => (
+                  <div key={r} className="space-y-2">
+                    {side !== 'final' && <p className="px-1 pt-1 text-sm font-semibold">{r}</p>}
+                    {views.filter(v => v.slot.round === r).map(v => <MatchRow key={v.slot.id} v={v} season={data.season} />)}
+                  </div>
+                ))}
+              </Section>
+            ))}
+            <Section title="Teams">
+              <Card className="divide-y">
+                {[...data.season.teams].sort((a, b) => a.seed - b.seed).map(t => {
+                  const l = losses(views, t.id)
+                  return (
+                    <div key={t.id} className={cn('flex items-center gap-3 px-4 py-2.5', l >= 2 && 'text-muted-foreground')}>
+                      <span className="w-5 text-sm text-muted-foreground tabular">{t.seed}</span>
+                      <span className={cn('min-w-0 flex-1 truncate', l >= 2 && 'line-through')}>{teamLabel(t, data.season)}{t.name && <span className="block truncate text-xs text-muted-foreground no-underline">{t.playerIds.map(id => data.season.players.find(p => p.id === id)?.name).join(' & ')}</span>}</span>
+                      <span className="text-xs font-semibold">{l >= 2 ? 'Out' : l === 1 ? '1 loss' : ''}</span>
+                    </div>
+                  )
+                })}
               </Card>
             </Section>
           </>
         )}
       </div>
     </main>
-  )
-}
-
-function EventRow({ event }: { event: GolfEvent }) {
-  const lead = event.status !== 'setup' ? leaderboard(event).find(l => l.thru > 0) : null
-  return (
-    <Link href={`/events/${event.id}`}>
-      <Card className="flex items-center gap-3 px-4 py-3 active:bg-secondary">
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">{event.name}</p>
-          <p className="truncate text-sm text-muted-foreground">{formatDate(event.date)}{event.course ? ` · ${event.course.name}` : ''}</p>
-          {lead && <p className="truncate text-sm"><span className="text-gold">◆</span> {event.status === 'final' ? 'Won by' : 'Leading'} {lead.team.name} {formatToPar(lead.toPar)}</p>}
-        </div>
-        <StatusBadge status={event.status} />
-        <ChevronRight className="h-4 w-4 text-muted-foreground" />
-      </Card>
-    </Link>
   )
 }

@@ -1,23 +1,28 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { holePar, netFor, strokesFor } from '@/lib/best-ball'
+import { holePar, holeSI, netFor, strokesFor } from '@/lib/match-play'
 import { cn } from '@/lib/utils'
-import type { EventTeam, GolfEvent } from '@/lib/types'
+import type { Match, Player } from '@/lib/types'
 
 // The bottom sheet for scoring one hole (after The Wager's): a stepper per player, starting at par.
-export function ScoreSheet({ event, team, hole, setHole, open, onClose, onSave }: {
-  event: GolfEvent; team: EventTeam; hole: number; setHole: (h: number) => void; open: boolean; onClose: () => void
+export function ScoreSheet({ event, team, roster, hole, setHole, open, onClose, onSave }: {
+  event: Match; team: { playerIds: string[] }; roster: Player[]; hole: number; setHole: (h: number) => void; open: boolean; onClose: () => void
   onSave: (hole: number, scores: Record<string, number | null>) => void
 }) {
   const par = holePar(event, hole)
-  const si = event.course?.holes[hole - 1]?.strokeIndex ?? hole
+  const si = holeSI(event, hole)
   const [vals, setVals] = useState<Record<string, number | null>>({})
+  // Load the hole's saved scores when the hole changes or the sheet opens, not when a background
+  // save comes back (that would wipe what's being typed on the next hole).
+  const latest = useRef(event.scores)
+  latest.current = event.scores
+  const ids = team.playerIds.join()
   useEffect(() => {
-    setVals(Object.fromEntries(team.playerIds.map(id => [id, event.scores[id]?.[hole - 1] ?? null])))
-  }, [hole, team, event.scores])
+    setVals(Object.fromEntries(ids.split(',').map(id => [id, latest.current[id]?.[hole - 1] ?? null])))
+  }, [hole, open, ids])
   const bump = (id: string, d: number) => setVals(v => ({ ...v, [id]: Math.min(15, Math.max(1, (v[id] ?? par) + (v[id] == null ? 0 : d))) }))
   const allIn = team.playerIds.every(id => vals[id] != null)
   return (
@@ -40,7 +45,7 @@ export function ScoreSheet({ event, team, hole, setHole, open, onClose, onSave }
         <div className="space-y-3 px-4 pb-4">
           <div className="divide-y rounded-2xl border">
             {team.playerIds.map(id => {
-              const ep = event.players.find(p => p.playerId === id)
+              const ep = roster.find(p => p.id === id)
               const g = vals[id]
               const strokes = strokesFor(event, id, hole)
               const net = g != null ? g - strokes : null

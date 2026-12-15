@@ -1,7 +1,5 @@
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import type { EventStatus } from '@/lib/types'
 
 // The green header band used on every screen.
 export function Header({ title, sub, back, right }: { title: string; sub?: string; back?: string; right?: React.ReactNode }) {
@@ -39,7 +37,3 @@ export function Spinner() {
   return <p className="py-10 text-center text-sm text-muted-foreground">Loading…</p>
 }
 
-export function StatusBadge({ status }: { status: EventStatus }) {
-  const s = { setup: ['Upcoming', 'bg-secondary text-muted-foreground'], live: ['Live', 'bg-positive text-white'], final: ['Final', 'bg-gold text-white'] }[status]
-  return <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider', s[1])}>{s[0]}</span>
-}

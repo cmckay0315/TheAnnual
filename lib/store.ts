@@ -1,16 +1,16 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { getDb } from '@/lib/firebase-admin'
-import { DEFAULT_POINTS } from '@/lib/best-ball'
-import type { GolfEvent, Season } from '@/lib/types'
+import { emptyMatch } from '@/lib/bracket'
+import type { Match, Season } from '@/lib/types'
 
 // Firestore in production. With LOCAL_STORE=1 (dev and browser tests) everything lives in
 // .data/db.json instead, so the app runs with no Firebase project.
 const local = () => process.env.LOCAL_STORE === '1'
 const FILE = '.data/db.json'
-type Db = { seasons: Record<string, Season>; events: Record<string, GolfEvent> }
+type Db = { seasons: Record<string, Season>; matches: Record<string, Match> }
 
 function readLocal(): Db {
-  try { return JSON.parse(readFileSync(FILE, 'utf8')) } catch { return { seasons: {}, events: {} } }
+  try { return JSON.parse(readFileSync(FILE, 'utf8')) } catch { return { seasons: {}, matches: {} } }
 }
 function writeLocal(db: Db) {
   mkdirSync('.data', { recursive: true })
@@ -18,10 +18,10 @@ function writeLocal(db: Db) {
 }
 
 export const SEASON_ID = 'current'
+const matchKey = (id: string) => `${SEASON_ID}-${id}`
 
 export function newSeason(): Season {
-  const year = new Date().getFullYear()
-  return { id: SEASON_ID, name: `The Annual ${year}`, year, players: [], pointsTable: DEFAULT_POINTS, bestOf: null }
+  return { id: SEASON_ID, name: 'The Annual 2027', year: 2027, players: [], teams: [], allowance: 80 }
 }
 
 export async function getSeason(): Promise<Season> {
@@ -35,49 +35,34 @@ export async function saveSeason(season: Season): Promise<void> {
   await getDb().collection('seasons').doc(season.id).set(season)
 }
 
-export async function listEvents(seasonId = SEASON_ID): Promise<GolfEvent[]> {
-  const list = local()
-    ? Object.values(readLocal().events).filter(e => e.seasonId === seasonId)
-    : (await getDb().collection('events').where('seasonId', '==', seasonId).get()).docs.map(d => d.data() as GolfEvent)
-  return list.sort((a, b) => a.date.localeCompare(b.date))
+export async function listMatches(): Promise<Match[]> {
+  if (local()) return Object.values(readLocal().matches).filter(m => m.seasonId === SEASON_ID)
+  return (await getDb().collection('matches').where('seasonId', '==', SEASON_ID).get()).docs.map(d => d.data() as Match)
 }
 
-export async function getEvent(id: string): Promise<GolfEvent | null> {
-  if (local()) return readLocal().events[id] ?? null
-  const snap = await getDb().collection('events').doc(id).get()
-  return snap.exists ? (snap.data() as GolfEvent) : null
+export async function getMatch(id: string): Promise<Match> {
+  if (local()) return readLocal().matches[matchKey(id)] ?? emptyMatch(id, SEASON_ID)
+  const snap = await getDb().collection('matches').doc(matchKey(id)).get()
+  return snap.exists ? (snap.data() as Match) : emptyMatch(id, SEASON_ID)
 }
 
-export async function saveEvent(event: GolfEvent): Promise<void> {
-  event.updatedAt = Date.now()
-  if (local()) { const db = readLocal(); db.events[event.id] = event; writeLocal(db); return }
-  await getDb().collection('events').doc(event.id).set(event)
-}
-
-export async function deleteEvent(id: string): Promise<void> {
-  if (local()) { const db = readLocal(); delete db.events[id]; writeLocal(db); return }
-  await getDb().collection('events').doc(id).delete()
-}
-
-// Read-modify-write of one event, in a transaction so two groups saving at once don't clobber.
-export async function updateEvent(id: string, fn: (e: GolfEvent) => GolfEvent | null): Promise<GolfEvent | null> {
+// Read-modify-write of one match, in a transaction so two phones saving at once don't clobber.
+export async function updateMatch(id: string, fn: (m: Match) => Match | null): Promise<Match | null> {
   if (local()) {
     const db = readLocal()
-    const cur = db.events[id]
-    if (!cur) return null
-    const next = fn(cur)
+    db.matches ??= {}
+    const next = fn(db.matches[matchKey(id)] ?? emptyMatch(id, SEASON_ID))
     if (!next) return null
     next.updatedAt = Date.now()
-    db.events[id] = next
+    db.matches[matchKey(id)] = next
     writeLocal(db)
     return next
   }
   const db = getDb()
-  const ref = db.collection('events').doc(id)
+  const ref = db.collection('matches').doc(matchKey(id))
   return db.runTransaction(async tx => {
     const snap = await tx.get(ref)
-    if (!snap.exists) return null
-    const next = fn(snap.data() as GolfEvent)
+    const next = fn(snap.exists ? (snap.data() as Match) : emptyMatch(id, SEASON_ID))
     if (!next) return null
     next.updatedAt = Date.now()
     tx.set(ref, next)
