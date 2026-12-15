@@ -37,12 +37,12 @@ export function Bracket({ views, season }: { views: SlotView[]; season: Season }
 function Tree({ title, cols, rows, views, season }: { title: string; cols: Col[]; rows: number; views: SlotView[]; season: Season }) {
   return (
     <div>
-      <p className="mb-1.5 flex items-center gap-2 px-1 text-[12px] font-bold uppercase tracking-[0.14em] text-muted-foreground"><span className="text-gold">◆</span>{title}</p>
+      <h2 className="mb-1 px-0.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{title}</h2>
       <div className="-mx-4 overflow-x-auto no-scrollbar px-4 pb-1">
         <div className="flex gap-5" style={{ width: 'max-content' }}>
           {cols.map((col, ci) => (
             <div key={col.title} className="w-[156px] shrink-0">
-              <p className="mb-1 truncate px-0.5 text-[11px] font-semibold text-muted-foreground">{col.title}</p>
+              <p className="mb-1 truncate px-0.5 font-display text-[13px] italic text-gold">{col.title}</p>
               <div className="grid" style={{ gridTemplateRows: `repeat(${rows}, ${ROW}px)` }}>
                 {col.ids.map((id, i) => {
                   const span = rows / col.ids.length
@@ -79,13 +79,13 @@ function Box({ v, season }: { v: SlotView; season: Season }) {
   }
   return (
     <Link href={`/matches/${v.slot.id}`} aria-label={`${v.slot.label}: ${teamLabel(v.teams[0], season)} v ${teamLabel(v.teams[1], season)}`}
-      className={cn('block w-full rounded-lg border bg-card px-2 py-1 shadow-[0_1px_0_rgba(20,32,26,0.04)] active:bg-secondary', live && 'border-positive', !v.needed && 'opacity-45')}>
+      className={cn('block w-full rounded-xl border bg-card px-2.5 py-1 shadow-sm active:bg-secondary', live && 'border-positive ring-2 ring-positive/15', !v.needed && 'opacity-45')}>
       {([0, 1] as const).map(i => {
         const t = v.teams[i]
         const won = !!(t && v.winner?.id === t.id)
         const lost = !!(t && v.loser?.id === t.id)
         return (
-          <p key={i} className={cn('flex items-center gap-1 text-[12.5px] leading-[18px]', won && 'font-bold', lost && 'text-muted-foreground line-through decoration-muted-foreground/40', !t && 'italic text-muted-foreground/70')}>
+          <p key={i} className={cn('flex items-center gap-1 text-[13.5px] leading-[18px]', t ? 'font-display text-primary' : 'italic text-[12px] text-muted-foreground/70', won && 'font-extrabold', lost && 'text-muted-foreground/70 line-through decoration-muted-foreground/40')}>
             {t && <span className="w-2.5 shrink-0 text-[10px] text-muted-foreground tabular">{t.seed}</span>}
             <span className="min-w-0 flex-1 truncate">{short(i)}</span>
             {won && st?.result && <span className="shrink-0 text-[10.5px] font-semibold text-gold">{st.result === 'Won in playoff' ? 'PO' : st.result === 'Won' ? 'W' : st.result}</span>}

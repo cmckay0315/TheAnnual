@@ -1,31 +1,51 @@
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 
-// The green header band used on every screen.
+// The top of every screen: the silhouette and title, then the page's own name under the gold rule.
+export function Banner({ back, right }: { back?: string; right?: React.ReactNode }) {
+  return (
+    <div className="relative mx-auto max-w-lg px-5 pt-safe">
+      <Link href="/" aria-label="Home"><img src="/annual.webp" alt="The Annual" className="mx-auto block w-full pt-3" /></Link>
+      {back && (
+        <Link href={back} aria-label="Back" className="absolute left-4 top-[max(env(safe-area-inset-top),0.75rem)] grid h-9 w-9 place-items-center rounded-full bg-secondary/80 text-primary active:bg-border">
+          <ChevronLeft className="h-5 w-5" />
+        </Link>
+      )}
+      {right && <div className="absolute right-4 top-[max(env(safe-area-inset-top),0.75rem)]">{right}</div>}
+      <div className="mt-1"><Rule /></div>
+    </div>
+  )
+}
+
 export function Header({ title, sub, back, right }: { title: string; sub?: string; back?: string; right?: React.ReactNode }) {
   return (
-    <header className="fairway pt-safe text-primary-foreground">
-      <div className="mx-auto flex max-w-lg items-center gap-2 px-4 pb-4 pt-3">
-        {back && (
-          <Link href={back} aria-label="Back" className="-ml-1 grid h-10 w-10 place-items-center rounded-full active:bg-white/10">
-            <ChevronLeft className="h-5 w-5" />
-          </Link>
-        )}
-        <div className="min-w-0 flex-1">
-          {sub && <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-soft/80">{sub}</p>}
-          <h1 className="truncate font-display text-[26px] leading-tight">{title}</h1>
-        </div>
-        {right}
+    <header>
+      <Banner back={back} right={right} />
+      <div className="mx-auto max-w-lg px-5 pt-2 text-center">
+        {sub && <p className="truncate text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">{sub}</p>}
+        <h1 className="font-display text-[24px] leading-tight text-primary">{title}</h1>
       </div>
     </header>
   )
 }
 
+export function Rule() {
+  return (
+    <div className="flex items-center gap-3 text-gold" aria-hidden>
+      <span className="h-px flex-1 bg-gold/40" /><span className="text-[10px]">◆</span><span className="h-px flex-1 bg-gold/40" />
+    </div>
+  )
+}
+
+export function SectionTitle({ children }: { children: React.ReactNode }) {
+  return <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{children}</h2>
+}
+
 export function Section({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="space-y-2">
-      <div className="flex items-end justify-between px-1">
-        <h2 className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.14em] text-muted-foreground"><span className="text-gold">◆</span>{title}</h2>
+    <section className="space-y-1.5">
+      <div className="flex items-end justify-between px-0.5">
+        <SectionTitle>{title}</SectionTitle>
         {action}
       </div>
       {children}
@@ -36,4 +56,3 @@ export function Section({ title, children, action }: { title: string; children: 
 export function Spinner() {
   return <p className="py-10 text-center text-sm text-muted-foreground">Loading…</p>
 }
-
