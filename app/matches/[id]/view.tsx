@@ -1,13 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { CloudOff, Pencil } from 'lucide-react'
+import { CloudOff } from 'lucide-react'
 import { Header, Section, Spinner } from '@/components/shell'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { MatchCard } from '@/components/match-card'
 import { ScoreSheet } from '@/components/score-sheet'
+import { PeekBar } from '@/components/peek-bar'
+import { holePar, holeSI } from '@/lib/match-play'
 import { api, authHeaders, formatDate, getPin, getTeamAccess, setTeamAccess } from '@/lib/client'
 import { cacheSeason, cachedSeason, flushPending, queueHole, readPending, withPending } from '@/lib/pending-holes'
 import { resolveBracket, teamLabel } from '@/lib/bracket'
@@ -63,7 +65,7 @@ export default function MatchPage({ params }: { params: { id: string } }) {
   const leader = st && st.lead !== 0 ? (st.lead > 0 ? 0 : 1) : null
 
   return (
-    <main className="pb-10">
+    <main className={canScore && !locked ? 'pb-28' : 'pb-10'}>
       <Header back="/" sub={`${view.slot.round} · ${view.slot.label}`} title={ready ? `${teamLabel(teams[0], data.season)} v ${teamLabel(teams[1], data.season)}` : view.slot.label} />
       <div className="mx-auto max-w-lg space-y-4 px-4 pt-4">
         <p className="px-1 text-center text-sm text-muted-foreground">{formatDate(match.date)}{match.venue ? ` · ${match.venue}` : ''}{match.course ? ` · ${match.course.tee} tees` : ''}</p>
@@ -82,8 +84,8 @@ export default function MatchPage({ params }: { params: { id: string } }) {
         {ready && <MatchCard match={match} teams={teams} season={data.season} onHole={canScore && !locked ? h => { setHole(h); setSheet(true) } : undefined} />}
         {ready && !match.course && <p className="px-1 text-xs text-muted-foreground">The course isn&rsquo;t set yet, so pars and strokes are placeholders.</p>}
         {ready && view.needed && !canScore && <JoinTeam teams={teams} matchId={id} onJoin={a => { setTeamAccess(a); setAccess(a) }} />}
-        {canScore && !locked && <Button className="w-full" size="lg" onClick={() => { setHole(firstOpen); setSheet(true) }}><Pencil className="mr-2 h-4 w-4" />Score hole {firstOpen}</Button>}
         {canScore && locked && <p className="rounded-xl bg-secondary p-3 text-sm">Match decided. Scores are locked; the commissioner can fix them.</p>}
+        {canScore && !locked && !sheet && <PeekBar hole={firstOpen} par={holePar(match, firstOpen)} si={holeSI(match, firstOpen)} onOpen={() => { setHole(firstOpen); setSheet(true) }} />}
         {ready && canScore && <ScoreSheet event={match} team={{ playerIds: teams.flatMap(t => t.playerIds) }} roster={data.season.players} hole={hole} setHole={setHole} open={sheet} onClose={() => setSheet(false)} onSave={save} />}
       </div>
     </main>
