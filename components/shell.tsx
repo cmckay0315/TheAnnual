@@ -23,7 +23,7 @@ export function Header({ title, sub, back, right }: { title: string; sub?: strin
       <Banner back={back} right={right} />
       <div className="mx-auto max-w-lg px-5 pt-2 text-center">
         {sub && <p className="truncate text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">{sub}</p>}
-        <h1 className="font-display text-[24px] leading-tight text-primary">{title}</h1>
+        <h1 className="font-display text-[20px] leading-tight text-primary">{title}</h1>
       </div>
     </header>
   )

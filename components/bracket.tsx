@@ -81,7 +81,7 @@ function Box({ v, season }: { v: SlotView; season: Season }) {
         const won = !!(t && v.winner?.id === t.id)
         const lost = !!(t && v.loser?.id === t.id)
         return (
-          <p key={i} className={cn('flex items-center gap-1 text-[13.5px] leading-[18px]', t ? 'font-display text-primary' : 'italic text-[12px] text-muted-foreground/70', won && 'font-extrabold', lost && 'text-muted-foreground/70 line-through decoration-muted-foreground/40')}>
+          <p key={i} className={cn('flex items-center gap-1 text-[12.5px] leading-[18px]', t ? 'font-display text-primary' : 'italic text-[12px] text-muted-foreground/70', won && 'font-extrabold', lost && 'text-muted-foreground/70 line-through decoration-muted-foreground/40')}>
             {t && <span className="w-2.5 shrink-0 text-[10px] text-muted-foreground tabular">{t.seed}</span>}
             <span className="min-w-0 flex-1 truncate">{short(i)}</span>
             {won && st?.result && <span className="shrink-0 text-[10.5px] font-semibold text-gold">{st.result === 'Won in playoff' ? 'PO' : st.result === 'Won' ? 'W' : st.result}</span>}

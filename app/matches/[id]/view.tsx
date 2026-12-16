@@ -71,7 +71,7 @@ export default function MatchPage({ params }: { params: { id: string } }) {
         {!view.needed && <Card className="p-5 text-sm text-muted-foreground">Only played if the losers-bracket team wins the first final.</Card>}
         {ready && st && (
           <Card className="p-4 text-center" aria-label="Match status">
-            <p className={cn('font-display text-[28px] leading-tight', st.thru === 0 && !st.decided ? 'text-muted-foreground' : leader === 0 ? 'text-[#2563eb]' : leader === 1 ? 'text-[#ea580c]' : '')}>
+            <p className={cn('font-display text-[22px] leading-tight', st.thru === 0 && !st.decided ? 'text-muted-foreground' : leader === 0 ? 'text-[#2563eb]' : leader === 1 ? 'text-[#ea580c]' : '')}>
               {st.decided && st.winner != null ? `${teamLabel(teams[st.winner], data.season)} win` : st.thru === 0 ? 'Not started' : leader == null ? 'All square' : `${teamLabel(teams[leader], data.season)}`}
             </p>
             <p className="text-sm font-semibold text-muted-foreground">{st.decided ? st.result : st.thru > 0 ? (leader == null ? `thru ${st.thru}` : `${Math.abs(st.lead)} up thru ${st.thru}`) : ''}</p>

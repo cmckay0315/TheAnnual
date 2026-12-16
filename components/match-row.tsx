@@ -24,7 +24,7 @@ export function MatchRow({ v, season }: { v: SlotView; season: Season }) {
           const won = !!(v.winner && t && v.winner.id === t.id)
           const lost = !!(v.loser && t && v.loser.id === t.id)
           return (
-            <p key={i} className={cn('flex items-baseline gap-1.5 truncate font-display text-[17px] leading-snug text-primary', lost && 'text-muted-foreground', !t && 'font-sans text-[14px] font-normal italic text-muted-foreground')}>
+            <p key={i} className={cn('flex items-baseline gap-1.5 truncate font-display text-[15px] leading-snug text-primary', lost && 'text-muted-foreground', !t && 'font-sans text-[14px] font-normal italic text-muted-foreground')}>
               {t && <span className="w-3 shrink-0 font-sans text-[11px] font-normal text-muted-foreground tabular">{t.seed}</span>}
               <span className="truncate">{teamLabel(t, season)}</span>
               {(won || (live && leader === i)) && <span className="text-[10px] text-gold">◆</span>}

@@ -28,8 +28,8 @@ export default function TeamsTab() {
         return (
           <div key={t.id} className={cn('overflow-hidden rounded-2xl border bg-card shadow-sm', out && 'opacity-60')}>
             <div className="flex items-center gap-3 px-4 pb-2 pt-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-gold/50 font-display text-[16px] text-gold">{t.seed}</span>
-              <h2 className={cn('min-w-0 flex-1 truncate font-display text-[21px] leading-tight text-primary', out && 'line-through decoration-1')}>{teamLabel(t, season)}</h2>
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-gold/50 font-display text-[13px] text-gold">{t.seed}</span>
+              <h2 className={cn('min-w-0 flex-1 truncate font-display text-[17px] leading-tight text-primary', out && 'line-through decoration-1')}>{teamLabel(t, season)}</h2>
               <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular',
                 champ?.id === t.id ? 'bg-primary text-primary-foreground' : out ? 'bg-secondary text-muted-foreground' : l === 1 ? 'bg-gold-soft text-gold' : 'bg-positive/10 text-positive')}>
                 {champ?.id === t.id ? 'Champions' : out ? `Out · ${w}–${l}` : `${w}–${l}`}
