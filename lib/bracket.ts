@@ -84,7 +84,8 @@ export function losses(views: SlotView[], teamId: string): number {
 
 export function teamLabel(t: Team | null, season: Season): string {
   if (!t) return 'TBD'
-  return t.name || t.playerIds.map(id => season.players.find(p => p.id === id)?.name.split(' ').slice(-1)[0]).join(' / ')
+  // No team names: always the two last names.
+  return t.playerIds.map(id => season.players.find(p => p.id === id)?.name.split(' ').slice(-1)[0]).join(' / ')
 }
 
 // What a not-yet-known team slot says: "Winner M5", "Loser M11", or the seed.

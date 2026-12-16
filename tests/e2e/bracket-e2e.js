@@ -32,17 +32,16 @@ const shots = process.argv[2] || 'tests/.shots'
     const names = ['Pat Jones', 'Sam Lee', 'Ray Diaz', 'Al Bundy', 'Bo Duke', 'Cy Young', 'Di Prince', 'Ed Ames', 'Fi Lane', 'Gus Grit', 'Hal Hope', 'Ike Ito', 'Jo March', 'Kip Kay', 'Lu Lowe']
     const players = [...season.players, ...names.map((n, i) => ({ id: `p${i}`, name: n, handicapIndex: (i * 1.7) % 22 }))]
     const teams = Array.from({ length: 8 }, (_, i) => ({ id: `t${i + 1}`, name: '', playerIds: [players[2 * i].id, players[2 * i + 1].id], seed: i + 1 }))
-    teams[0].name = 'The Pros'
     await fetch('/api/season', { method: 'PUT', headers: h, body: JSON.stringify({ players, teams }) })
   })
   await page.reload()
-  await page.getByText('Match 1: The Pros v Kay / Lowe').waitFor()
+  await page.getByText('Match 1: Mack / Jones v Kay / Lowe').waitFor()
   const code8 = (await page.getByLabel('Seed 8 code').textContent()).trim()
   const code2 = (await page.getByLabel('Seed 2 code').textContent()).trim()
   await page.screenshot({ path: `${shots}/commish.png`, fullPage: true })
 
   // Match 1: venue defaults to The Plantation; course by hand (hole 2 a par 3)
-  await page.getByText('Match 1: The Pros v Kay / Lowe').click()
+  await page.getByText('Match 1: Mack / Jones v Kay / Lowe').click()
   await page.waitForURL(/\/commish\/matches\/W1A/)
   assert.equal(await page.getByLabel('Venue').inputValue(), 'The Plantation, Indio')
   await page.getByLabel('Match date').fill('2027-01-16')
@@ -75,7 +74,7 @@ const shots = process.argv[2] || 'tests/.shots'
   await p2.getByLabel('Team code').fill(code8)
   await p2.getByRole('button', { name: 'Start scoring' }).click()
   await p2.getByRole('button', { name: 'Score hole 1' }).last().click()
-  // The Pros win every hole: both make par, Kay/Lowe make double (one stroke can't save them).
+  // Mack / Jones win every hole: both make par, Kay/Lowe make double (one stroke can't save them).
   const pros = ['Chris Mack', 'Pat Jones'], them = ['Kip Kay', 'Lu Lowe']
   const pars = [4, 3, 4, 4, 4, 4, 4, 4, 4, 4]
   for (let h = 1; h <= 10; h++) {
@@ -86,7 +85,7 @@ const shots = process.argv[2] || 'tests/.shots'
     if (h === 4) {
       await p2.getByRole('button', { name: 'Close' }).click()
       await p2.waitForTimeout(400)
-      assert.match(await p2.getByLabel('Match status').textContent(), /The Pros4 up thru 4/)
+      assert.match(await p2.getByLabel('Match status').textContent(), /Mack \/ Jones4 up thru 4/)
       await p2.screenshot({ path: `${shots}/match-live.png`, fullPage: true })
       await p2.getByRole('button', { name: 'Score hole 5' }).last().click()
     }
@@ -98,18 +97,18 @@ const shots = process.argv[2] || 'tests/.shots'
   // Winner into Match 5, loser into Match 7 (losers bracket)
   await p2.waitForTimeout(500)
   await p2.goto(BASE)
-  await p2.getByRole('link', { name: /^Match 5: The Pros v TBD/ }).first().waitFor()
+  await p2.getByRole('link', { name: /^Match 5: Mack \/ Jones v TBD/ }).first().waitFor()
   await p2.getByRole('tab', { name: 'Losers bracket' }).click()
   await p2.getByRole('link', { name: /^Match 7: Kay \/ Lowe v TBD/ }).first().waitFor()
   await p2.getByRole('link', { name: 'Events' }).click()
-  await p2.getByRole('article', { name: 'Opening Day' }).getByRole('link', { name: /^Match 1: The Pros v Kay \/ Lowe/ }).waitFor()
+  await p2.getByRole('article', { name: 'Opening Day' }).getByRole('link', { name: /^Match 1: Mack \/ Jones v Kay \/ Lowe/ }).waitFor()
 
   // Commissioner forfeit: seed 5 (Ames / Lane) beats seed 4 in Match 2 → Match 5 is The Pros v seed 5
   await page.goto(`${BASE}/commish/matches/W1B`)
   await page.getByRole('button', { name: 'Ames / Lane won' }).click()
   await page.getByRole('button', { name: '✓ Ames / Lane won' }).waitFor()
   await p2.goto(BASE)
-  await p2.getByRole('link', { name: /^Match 5: The Pros v Ames \/ Lane/ }).first().waitFor()
+  await p2.getByRole('link', { name: /^Match 5: Mack \/ Jones v Ames \/ Lane/ }).first().waitFor()
   await p2.screenshot({ path: `${shots}/events-after.png`, fullPage: true })
   await p2.getByRole('link', { name: 'Teams' }).click()
   await p2.getByText('Chris Mack').waitFor()

@@ -80,8 +80,7 @@ function Admin() {
             <Card key={t.seed} className="space-y-2 p-3">
               <div className="flex items-center gap-2">
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{t.seed}</span>
-                <Input aria-label={`Seed ${t.seed} team name`} className="h-10 flex-1" placeholder="Team name (optional)" defaultValue={t.name} key={t.name}
-                  onBlur={e => e.target.value !== t.name && setTeams(teams.map(x => x.seed === t.seed ? { ...x, name: e.target.value } : x))} />
+                <span className="min-w-0 flex-1 truncate font-medium">{t.playerIds.length ? teamLabel(t, season) : <span className="text-muted-foreground">Pick two players</span>}</span>
                 {t.code && <span className="rounded-lg bg-gold-soft px-2 py-1 font-mono text-sm tabular" aria-label={`Seed ${t.seed} code`}>{t.code}</span>}
               </div>
               <div className="flex flex-wrap gap-1.5">

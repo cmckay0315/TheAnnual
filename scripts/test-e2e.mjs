@@ -35,7 +35,7 @@ for (const f of files) {
   const r = spawnSync('node', [`tests/e2e/${f}`, 'tests/.shots'], { encoding: 'utf8', timeout: 180_000 })
   const ok = r.status === 0
   if (!ok) failed++
-  const last = `${r.stdout}${r.stderr}`.trim().split('\n').slice(-3).join('\n    ')
+  const last = `${r.stdout}${r.stderr}`.trim().split('\n').filter(l => !/^\s+at /.test(l)).slice(-12).join('\n    ')
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${f}${ok ? '' : `\n    ${last}`}`)
 }
 console.log(`\n${files.length - failed}/${files.length} browser tests passed`)

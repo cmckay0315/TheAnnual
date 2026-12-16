@@ -7,7 +7,6 @@ import type { EventCourse, Match, Season } from '@/lib/types'
 const NAMES = ['Mike Ross', 'Dan Kline', 'Tom Hale', 'Jay Park', 'Rob Vance', 'Ken Ortiz', 'Pete Lang', 'Matt Burke',
   'Steve Cole', 'Nick Shaw', 'Greg Moss', 'Ben Tate', 'Will Dunn', 'Sam Reyes', 'Joe Pratt', 'Luke Hart']
 const INDEX = [3.1, 14.2, 7.8, 11.5, 1.9, 18.4, 9.3, 12.7, 5.6, 16.1, 8.2, 13.9, 4.4, 20.3, 10.8, 6.7]
-const TEAM_NAMES = ['Fore Play', 'Grip It & Sip It', 'The Shankees', 'Bogey Men', 'Sand Bandits', 'Mulligan Stew', 'Par Tee Animals', 'Hole Patrol']
 
 export const DEMO_COURSE: EventCourse = {
   name: 'The Plantation', tee: 'Blue', rating: 71.9, slope: 131, par: 72,
@@ -21,7 +20,7 @@ function rng(seed: number) {
 
 export function demoSeason(): Season {
   const players = NAMES.map((name, i) => ({ id: `d${i + 1}`, name, ghinNumber: null, handicapIndex: INDEX[i] }))
-  const teams = TEAM_NAMES.map((name, i) => ({ id: `dt${i + 1}`, name, playerIds: [players[2 * i].id, players[2 * i + 1].id], code: String(1001 + i * 1111).slice(0, 4), seed: i + 1 }))
+  const teams = Array.from({ length: 8 }, (_, i) => ({ id: `dt${i + 1}`, name: '', playerIds: [players[2 * i].id, players[2 * i + 1].id], code: String(1001 + i * 1111).slice(0, 4), seed: i + 1 }))
   return { id: 'current', name: 'The Annual 2027 (demo)', year: 2027, players, teams, allowance: 80 }
 }
 

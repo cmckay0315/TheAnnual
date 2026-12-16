@@ -37,7 +37,7 @@ export async function PUT(req: Request) {
         const old = cur.teams.find(o => o.id === t.id)
         const code = /^\d{4}$/.test(t.code) && !codes.includes(t.code) ? t.code : old?.code && !codes.includes(old.code) ? old.code : newCode(codes)
         codes.push(code)
-        return { id: String(t.id || `t${i + 1}`), name: String(t.name ?? '').slice(0, 40), playerIds: ids, code, seed: Number.isInteger(t.seed) && t.seed >= 1 && t.seed <= 8 ? t.seed : i + 1 }
+        return { id: String(t.id || `t${i + 1}`), name: '', playerIds: ids, code, seed: Number.isInteger(t.seed) && t.seed >= 1 && t.seed <= 8 ? t.seed : i + 1 }
       })
     }
     const next: Season = {
