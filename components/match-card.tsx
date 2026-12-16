@@ -40,6 +40,53 @@ export function MatchCard({ match, teams, season, onHole }: { match: Match; team
       ) : (
         <Folded start={other} label={label} match={match} teams={teams} season={season} st={st} onOpen={() => toggle(true)} />
       )}
+      <PlayerStats match={match} teams={teams} season={season} st={st} />
+    </div>
+  )
+}
+
+// Each player's round so far: gross (to par), net, birdies, pars, and holes won (their net ball
+// counted and the team won the hole). Same table as The Wager's.
+function PlayerStats({ match, teams, season, st }: { match: Match; teams: [Team, Team]; season: Season; st: ReturnType<typeof matchState> }) {
+  const name = (id: string) => season.players.find(p => p.id === id)?.name.split(' ').slice(-1)[0] ?? '—'
+  const fmt = (n: number) => (n === 0 ? 'E' : n > 0 ? `+${n}` : String(n))
+  return (
+    <div aria-label="Player stats" className="rounded-2xl border bg-card px-4 py-3">
+      <table className="tabular w-full text-[15px]">
+        <thead>
+          <tr className="text-[12px] text-muted-foreground">
+            <th className="w-[30%] pb-1 text-left font-medium" />
+            <th className="pb-1 font-medium">Gross</th>
+            <th className="pb-1 font-medium">Net</th>
+            <th className="pb-1 font-medium">Birdies</th>
+            <th className="pb-1 font-medium">Pars</th>
+            <th className="pb-1 font-medium">Won</th>
+          </tr>
+        </thead>
+        <tbody>
+          {teams.flatMap((team, ti) => team.playerIds.map(pid => {
+            const played = Array.from({ length: 18 }, (_, i) => i + 1).filter(h => match.scores[pid]?.[h - 1] != null)
+            const gross = played.reduce((a, h) => a + match.scores[pid]![h - 1]!, 0)
+            const par = played.reduce((a, h) => a + holePar(match, h), 0)
+            const net = gross - played.reduce((a, h) => a + strokesFor(match, pid, h), 0)
+            const birdies = played.filter(h => match.scores[pid]![h - 1]! < holePar(match, h)).length
+            const pars = played.filter(h => match.scores[pid]![h - 1]! === holePar(match, h)).length
+            const won = played.filter(h => st.holes[h - 1] === ti && match.scores[pid]![h - 1]! - strokesFor(match, pid, h) === bestBall(match, team, h)).length
+            return (
+              <tr key={pid}>
+                <td className="py-0.5 text-left font-semibold">
+                  <span className="flex items-center gap-2"><span className={cn('h-2 w-2 shrink-0 rounded-full', ti === 0 ? 'bg-[#2563eb]' : 'bg-[#ea580c]')} /><span className="truncate">{name(pid)}</span></span>
+                </td>
+                <td className="text-center">{played.length ? gross : '–'}{played.length > 0 && <span className="text-muted-foreground"> ({fmt(gross - par)})</span>}</td>
+                <td className="text-center">{played.length ? net : '–'}</td>
+                <td className="text-center">{birdies}</td>
+                <td className="text-center">{pars}</td>
+                <td className="text-center font-semibold">{won}</td>
+              </tr>
+            )
+          }))}
+        </tbody>
+      </table>
     </div>
   )
 }
