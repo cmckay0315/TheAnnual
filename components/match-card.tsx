@@ -1,5 +1,7 @@
 'use client'
 
+import { useEffect, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { bestBall, holePar, matchState, strokesFor } from '@/lib/match-play'
 import { teamLabel } from '@/lib/bracket'
 import { ScoreMark, StrokeDots } from '@/components/score-mark'
@@ -9,14 +11,72 @@ import type { Match, Season, Team } from '@/lib/types'
 const COLORS = ['text-[#2563eb]', 'text-[#ea580c]']
 const BG = ['bg-[#2563eb]/10', 'bg-[#ea580c]/10']
 
-// The match card: front and back nine with all four players, each team's best ball and the match
-// status after every hole. The ball that counts for each team is shaded.
+// The match card, as The Wager does it: the nine being played in full, with all four players, each
+// team's best ball and the match status after every hole. The other nine folds to one line (tap to
+// open); on the back nine the back sits on top. Opening the other nine sticks until play moves on.
 export function MatchCard({ match, teams, season, onHole }: { match: Match; teams: [Team, Team]; season: Season; onHole?: (hole: number) => void }) {
   const st = matchState(match, teams)
+  const onBack = Object.values(match.scores).some(row => row.slice(9).some(g => g != null))
+  const phase = onBack ? 9 : 0
+  const key = `annual-nines-${match.id}`
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    try { const saved = JSON.parse(localStorage.getItem(key) ?? 'null'); setOpen(!!saved && saved.phase === phase && saved.open === true) } catch { setOpen(false) }
+  }, [key, phase])
+  const toggle = (next: boolean) => { setOpen(next); try { localStorage.setItem(key, JSON.stringify({ phase, open: next })) } catch {} }
+  const nine = (start: number) => <Nine key={start} start={start} match={match} teams={teams} season={season} st={st} onHole={onHole} />
+  const other = phase === 0 ? 9 : 0
+  const label = other === 0 ? 'Front 9' : 'Back 9'
   return (
     <div className="space-y-3">
-      {[0, 9].map(start => <Nine key={start} start={start} match={match} teams={teams} season={season} st={st} onHole={onHole} />)}
+      {nine(phase)}
+      {open ? (
+        <div className="space-y-1.5">
+          <button onClick={() => toggle(false)} aria-expanded="true" className="flex w-full items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            {label}<span className="flex items-center gap-1 normal-case tracking-normal">Hide <ChevronDown className="h-4 w-4 rotate-180" /></span>
+          </button>
+          {nine(other)}
+        </div>
+      ) : (
+        <Folded start={other} label={label} match={match} teams={teams} season={season} st={st} onOpen={() => toggle(true)} />
+      )}
     </div>
+  )
+}
+
+// The other nine on one line: each player's score for it and where the match stood after it.
+function Folded({ start, label, match, teams, season, st, onOpen }: { start: number; label: string; match: Match; teams: [Team, Team]; season: Season; st: ReturnType<typeof matchState>; onOpen: () => void }) {
+  const range = Array.from({ length: 9 }, (_, i) => start + i)
+  const name = (id: string) => season.players.find(p => p.id === id)?.name.split(' ').slice(-1)[0] ?? '—'
+  const rows = teams.flatMap((t, ti) => t.playerIds.map(pid => {
+    const got = range.map(i => match.scores[pid]?.[i]).filter((g): g is number => g != null)
+    return { pid, ti, played: got.length, gross: got.reduce((a, b) => a + b, 0) }
+  }))
+  const started = rows.some(r => r.played)
+  // Match status after the last hole of this nine that was played.
+  let lead = 0, last = -1
+  st.holes.forEach((h, i) => { if (i <= start + 8 && h != null) { if (h === 0) lead++; else if (h === 1) lead--; last = i } })
+  const status = last < start ? '' : lead === 0 ? 'All square' : `${teamLabel(teams[lead > 0 ? 0 : 1], season)} ${Math.abs(lead)} up`
+  return (
+    <button onClick={onOpen} aria-expanded="false" aria-label={`Show ${label.toLowerCase()}`} className="w-full rounded-2xl border bg-card px-4 py-2.5 text-left active:bg-secondary">
+      <span className="flex items-center gap-2">
+        <span className="text-[14px] font-bold">{label}</span>
+        {status && <span className={cn('min-w-0 flex-1 truncate text-right text-[13px] font-semibold', lead > 0 ? COLORS[0] : lead < 0 ? COLORS[1] : 'text-muted-foreground')}>{status}</span>}
+        <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground', !status && 'ml-auto')} />
+      </span>
+      {started ? (
+        <span className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[13px]">
+          {rows.map(r => (
+            <span key={r.pid} className="flex items-center gap-1">
+              <span className={cn('font-medium', COLORS[r.ti])}>{name(r.pid)}</span>
+              <span className="tabular font-bold">{r.played ? r.gross : '–'}</span>
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span className="mt-0.5 block text-[13px] text-muted-foreground">Not started · tap to show</span>
+      )}
+    </button>
   )
 }
 
