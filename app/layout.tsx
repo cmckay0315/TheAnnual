@@ -43,7 +43,16 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${display.variable}`}>
-      <body className="min-h-screen bg-background font-sans">{children}</body>
+      <body className="min-h-screen bg-background font-sans">
+        <script dangerouslySetInnerHTML={{ __html: "if(navigator.webdriver)document.documentElement.classList.add('no-splash')" }} />
+        <div id="splash" aria-hidden="true">
+          <img src="/annual.webp" alt="" />
+          <div className="splash-rule" />
+          <p>A year-long crucible to identify the best of the best on&nbsp;—&nbsp;and&nbsp;off&nbsp;—&nbsp;the course</p>
+          <div style={{ height: '8vh' }} />
+        </div>
+        {children}
+      </body>
     </html>
   )
 }
