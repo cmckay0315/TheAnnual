@@ -2,25 +2,25 @@ import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 
 // The top of every screen: the silhouette and title, then the page's own name under the gold rule.
-export function Banner({ back, right }: { back?: string; right?: React.ReactNode }) {
+export function Banner({ back, right, small }: { back?: string; right?: React.ReactNode; small?: boolean }) {
   return (
     <div className="relative mx-auto max-w-lg px-5 pt-safe">
-      <Link href="/" aria-label="Home"><img src="/annual.webp" alt="The Annual" className="mx-auto block w-[88%] pt-3" /></Link>
+      <Link href="/" aria-label="Home"><img src="/annual.webp" alt="The Annual" className={small ? 'mx-auto block h-[46px] w-auto pt-2' : 'mx-auto block w-[88%] pt-3'} /></Link>
       {back && (
         <Link href={back} aria-label="Back" className="absolute left-4 top-[max(env(safe-area-inset-top),0.75rem)] grid h-9 w-9 place-items-center rounded-full bg-secondary/80 text-primary active:bg-border">
           <ChevronLeft className="h-5 w-5" />
         </Link>
       )}
       {right && <div className="absolute right-4 top-[max(env(safe-area-inset-top),0.75rem)]">{right}</div>}
-      <div className="mt-1"><Rule /></div>
+      <div className={small ? 'mt-1.5' : 'mt-1'}><Rule /></div>
     </div>
   )
 }
 
-export function Header({ title, sub, back, right }: { title: string; sub?: string; back?: string; right?: React.ReactNode }) {
+export function Header({ title, sub, back, right, small }: { title: string; sub?: string; back?: string; right?: React.ReactNode; small?: boolean }) {
   return (
     <header>
-      <Banner back={back} right={right} />
+      <Banner back={back} right={right} small={small} />
       <div className="mx-auto max-w-lg px-5 pt-2 text-center">
         {sub && <p className="truncate text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">{sub}</p>}
         <h1 className="font-display text-[20px] leading-tight text-primary">{title}</h1>

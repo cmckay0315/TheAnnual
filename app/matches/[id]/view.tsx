@@ -66,7 +66,7 @@ export default function MatchPage({ params }: { params: { id: string } }) {
 
   return (
     <main className={canScore && !locked ? 'pb-28' : 'pb-10'}>
-      <Header back="/" sub={`${view.slot.round} · ${view.slot.label}`} title={ready ? `${teamLabel(teams[0], data.season)} v ${teamLabel(teams[1], data.season)}` : view.slot.label} />
+      <Header small back="/" sub={`${view.slot.round} · ${view.slot.label}`} title={ready ? `${teamLabel(teams[0], data.season)} v ${teamLabel(teams[1], data.season)}` : view.slot.label} />
       <div className="mx-auto max-w-lg space-y-4 px-4 pt-4">
         <p className="px-1 text-center text-sm text-muted-foreground">{formatDate(match.date)}{match.venue ? ` · ${match.venue}` : ''}{match.course ? ` · ${match.course.tee} tees` : ''}</p>
         {!ready && <Card className="p-5 text-sm text-muted-foreground">Waiting on earlier matches: {view.teams.map(t => teamLabel(t, data.season)).join(' v ')}.</Card>}
