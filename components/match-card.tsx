@@ -159,7 +159,12 @@ function Nine({ start, match, teams, season, st, onHole }: { start: number; matc
             <td className="sticky left-0 z-10 whitespace-nowrap bg-secondary px-2 py-1.5 text-[12px]">Match</td>
             {holes.map(h => {
               const r = running[h - 1]
-              return <td key={h} className={cn('text-center text-[12px]', r.endsWith('▲') ? COLORS[0] : r.endsWith('▼') ? COLORS[1] : '')}>{r.replace(/[▲▼]/, '')}</td>
+              // A solid pill in the leading team's colour (grey when all square), so it never reads as a Best score.
+              return (
+                <td key={h} className="py-1.5 text-center">
+                  {r && <span className={cn('inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1 text-[11px] font-bold leading-none text-white', r.endsWith('▲') ? 'bg-[#2563eb]' : r.endsWith('▼') ? 'bg-[#ea580c]' : 'bg-muted-foreground/60')}>{r.replace(/[▲▼]/, '')}</span>}
+                </td>
+              )
             })}
           </tr>
         </tbody>
