@@ -1,16 +1,16 @@
 import { cn } from '@/lib/utils'
 
 // Scorecard notation from The Wager: circle birdie, double circle eagle, box bogey, double box double, solid triple+.
-export function ScoreMark({ gross, par }: { gross: number; par: number | null }) {
+export function ScoreMark({ gross, par, sm }: { gross: number; par: number | null; sm?: boolean }) {
   const diff = par === null ? 0 : gross - par
-  const base = 'grid place-items-center text-[14px] font-semibold leading-none'
+  const base = cn('grid place-items-center font-semibold leading-none', sm ? 'text-[12.5px]' : 'text-[14px]')
   const red = 'border-[#b3261e] text-[#b3261e]'
-  if (par === null || diff === 0) return <span className={cn(base, 'h-[24px] w-[24px]')}>{gross}</span>
-  if (diff <= -2) return <span className={cn(base, 'h-[26px] w-[26px] rounded-full border p-[2px]', red)}><span className={cn(base, 'h-full w-full rounded-full border text-[13px]', red)}>{gross}</span></span>
-  if (diff === -1) return <span className={cn(base, 'h-[24px] w-[24px] rounded-full border-[1.5px]', red)}>{gross}</span>
-  if (diff === 1) return <span className={cn(base, 'h-[24px] w-[24px] rounded-[4px] border-[1.5px] border-foreground')}>{gross}</span>
-  if (diff === 2) return <span className={cn(base, 'h-[26px] w-[26px] rounded-[5px] border border-foreground p-[2px]')}><span className={cn(base, 'h-full w-full rounded-[3px] border border-foreground text-[13px]')}>{gross}</span></span>
-  return <span className={cn(base, 'h-[24px] w-[24px] rounded-[4px] bg-foreground text-card')}>{gross}</span>
+  if (par === null || diff === 0) return <span className={cn(base, sm ? 'h-[20px] w-[20px]' : 'h-[24px] w-[24px]')}>{gross}</span>
+  if (diff <= -2) return <span className={cn(base, sm ? 'h-[22px] w-[22px]' : 'h-[26px] w-[26px]', 'rounded-full border p-[2px]', red)}><span className={cn(base, 'h-full w-full rounded-full border', sm ? 'text-[11px]' : 'text-[13px]', red)}>{gross}</span></span>
+  if (diff === -1) return <span className={cn(base, sm ? 'h-[20px] w-[20px]' : 'h-[24px] w-[24px]', 'rounded-full border-[1.5px]', red)}>{gross}</span>
+  if (diff === 1) return <span className={cn(base, sm ? 'h-[20px] w-[20px]' : 'h-[24px] w-[24px]', 'rounded-[4px] border-[1.5px] border-foreground')}>{gross}</span>
+  if (diff === 2) return <span className={cn(base, sm ? 'h-[22px] w-[22px]' : 'h-[26px] w-[26px]', 'rounded-[5px] border border-foreground p-[2px]')}><span className={cn(base, 'h-full w-full rounded-[3px] border border-foreground', sm ? 'text-[11px]' : 'text-[13px]')}>{gross}</span></span>
+  return <span className={cn(base, sm ? 'h-[20px] w-[20px]' : 'h-[24px] w-[24px]', 'rounded-[4px] bg-foreground text-card')}>{gross}</span>
 }
 
 // Gold dots for handicap strokes on a hole.

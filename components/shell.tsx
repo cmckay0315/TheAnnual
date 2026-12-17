@@ -5,7 +5,7 @@ import { ChevronLeft } from 'lucide-react'
 export function Banner({ back, right, small }: { back?: string; right?: React.ReactNode; small?: boolean }) {
   return (
     <div className="relative mx-auto max-w-lg px-5 pt-safe">
-      <Link href="/" aria-label="Home"><img src={small ? '/annual-title.webp' : '/annual.webp'} alt="The Annual" className={small ? 'mx-auto box-content block h-[34px] w-auto pt-3.5' : 'mx-auto block w-[88%] pt-3'} /></Link>
+      <Link href="/" aria-label="Home"><img src={small ? '/annual-title.webp' : '/annual.webp'} alt="The Annual" className={small ? 'mx-auto box-content block h-[28px] w-auto pt-[16px]' : 'mx-auto block w-[88%] pt-3'} /></Link>
       {back && (
         <Link href={back} aria-label="Back" className="absolute left-4 top-[max(env(safe-area-inset-top),0.75rem)] grid h-9 w-9 place-items-center rounded-full bg-secondary/80 text-primary active:bg-border">
           <ChevronLeft className="h-5 w-5" />
@@ -23,7 +23,7 @@ export function Header({ title, sub, back, right, small }: { title: string; sub?
       <Banner back={back} right={right} small={small} />
       <div className="mx-auto max-w-lg px-5 pt-2 text-center">
         {sub && <p className="truncate text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">{sub}</p>}
-        <h1 className="font-display text-[20px] leading-tight text-primary">{title}</h1>
+        <h1 className={small ? 'font-display text-[17px] leading-tight text-primary' : 'font-display text-[20px] leading-tight text-primary'}>{title}</h1>
       </div>
     </header>
   )

@@ -51,10 +51,10 @@ function PlayerStats({ match, teams, season, st }: { match: Match; teams: [Team,
   const name = (id: string) => season.players.find(p => p.id === id)?.name.split(' ').slice(-1)[0] ?? '—'
   const fmt = (n: number) => (n === 0 ? 'E' : n > 0 ? `+${n}` : String(n))
   return (
-    <div aria-label="Player stats" className="rounded-2xl border bg-card px-4 py-3">
-      <table className="tabular w-full text-[15px]">
+    <div aria-label="Player stats" className="rounded-2xl border bg-card px-3.5 py-2.5">
+      <table className="tabular w-full text-[13px]">
         <thead>
-          <tr className="text-[12px] text-muted-foreground">
+          <tr className="text-[11px] text-muted-foreground">
             <th className="w-[30%] pb-1 text-left font-medium" />
             <th className="pb-1 font-medium">Gross</th>
             <th className="pb-1 font-medium">Net</th>
@@ -105,14 +105,14 @@ function Folded({ start, label, match, teams, season, st, onOpen }: { start: num
   st.holes.forEach((h, i) => { if (i <= start + 8 && h != null) { if (h === 0) lead++; else if (h === 1) lead--; last = i } })
   const status = last < start ? '' : lead === 0 ? 'All square' : `${teamLabel(teams[lead > 0 ? 0 : 1], season)} ${Math.abs(lead)} up`
   return (
-    <button onClick={onOpen} aria-expanded="false" aria-label={`Show ${label.toLowerCase()}`} className="w-full rounded-2xl border bg-card px-4 py-2.5 text-left active:bg-secondary">
+    <button onClick={onOpen} aria-expanded="false" aria-label={`Show ${label.toLowerCase()}`} className="w-full rounded-2xl border bg-card px-3.5 py-2 text-left active:bg-secondary">
       <span className="flex items-center gap-2">
-        <span className="text-[14px] font-bold">{label}</span>
-        {status && <span className={cn('min-w-0 flex-1 truncate text-right text-[13px] font-semibold', lead > 0 ? COLORS[0] : lead < 0 ? COLORS[1] : 'text-muted-foreground')}>{status}</span>}
+        <span className="text-[13px] font-bold">{label}</span>
+        {status && <span className={cn('min-w-0 flex-1 truncate text-right text-[12px] font-semibold', lead > 0 ? COLORS[0] : lead < 0 ? COLORS[1] : 'text-muted-foreground')}>{status}</span>}
         <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground', !status && 'ml-auto')} />
       </span>
       {started ? (
-        <span className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[13px]">
+        <span className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[12px]">
           {rows.map(r => (
             <span key={r.pid} className="flex items-center gap-1">
               <span className={cn('font-medium', COLORS[r.ti])}>{name(r.pid)}</span>
@@ -140,13 +140,13 @@ function Nine({ start, match, teams, season, st, onHole }: { start: number; matc
   const name = (id: string) => season.players.find(p => p.id === id)?.name.split(' ')[0] ?? '—'
   return (
     <div className="overflow-x-auto no-scrollbar rounded-2xl border bg-card">
-      <table className="w-full border-collapse text-[13px] tabular">
+      <table className="w-full border-collapse text-[12px] tabular">
         <thead>
           <tr className="bg-primary text-primary-foreground">
-            <th className="sticky left-0 z-10 bg-primary px-2 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wider">{start === 0 ? 'Out' : 'In'}</th>
-            {holes.map(h => <th key={h} className="px-0.5 py-1.5 font-semibold">{onHole ? <button onClick={() => onHole(h)} className="w-full" aria-label={`Score hole ${h}`}>{h}</button> : h}</th>)}
+            <th className="sticky left-0 z-10 bg-primary px-2 py-1 text-left text-[10px] font-semibold uppercase tracking-wider">{start === 0 ? 'Out' : 'In'}</th>
+            {holes.map(h => <th key={h} className="px-0.5 py-1 font-semibold">{onHole ? <button onClick={() => onHole(h)} className="w-full" aria-label={`Score hole ${h}`}>{h}</button> : h}</th>)}
           </tr>
-          <tr className="border-b text-[11px] text-muted-foreground">
+          <tr className="border-b text-[10px] text-muted-foreground">
             <td className="sticky left-0 z-10 bg-card px-2 py-1">Par</td>
             {holes.map(h => <td key={h} className="text-center">{holePar(match, h)}</td>)}
           </tr>
@@ -156,13 +156,13 @@ function Nine({ start, match, teams, season, st, onHole }: { start: number; matc
             <TeamRows key={team.id} ti={ti} team={team} holes={holes} match={match} name={name} label={teamLabel(team, season)} onHole={onHole} />
           ))}
           <tr className="bg-secondary/60 font-semibold">
-            <td className="sticky left-0 z-10 whitespace-nowrap bg-secondary px-2 py-1.5 text-[12px]">Match</td>
+            <td className="sticky left-0 z-10 whitespace-nowrap bg-secondary px-2 py-1 text-[11px]">Match</td>
             {holes.map(h => {
               const r = running[h - 1]
               // A solid pill in the leading team's colour (grey when all square), so it never reads as a Best score.
               return (
-                <td key={h} className="py-1.5 text-center">
-                  {r && <span className={cn('inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1 text-[11px] font-bold leading-none text-white', r.endsWith('▲') ? 'bg-[#2563eb]' : r.endsWith('▼') ? 'bg-[#ea580c]' : 'bg-muted-foreground/60')}>{r.replace(/[▲▼]/, '')}</span>}
+                <td key={h} className="py-1 text-center">
+                  {r && <span className={cn('inline-flex h-[19px] min-w-[19px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none text-white', r.endsWith('▲') ? 'bg-[#2563eb]' : r.endsWith('▼') ? 'bg-[#ea580c]' : 'bg-muted-foreground/60')}>{r.replace(/[▲▼]/, '')}</span>}
                 </td>
               )
             })}
@@ -179,16 +179,16 @@ function TeamRows({ ti, team, holes, match, name, label, onHole }: { ti: number;
       {team.playerIds.map(pid => (
         <tr key={pid} className="border-b">
           <td className={cn('sticky left-0 z-10 max-w-[84px] truncate bg-card pl-2 pr-1 font-medium', COLORS[ti])}>
-            {name(pid)}<span className="ml-1 text-[11px] text-muted-foreground">{match.players.find(p => p.playerId === pid)?.strokes ?? ''}</span>
+            {name(pid)}<span className="ml-1 text-[10px] text-muted-foreground">{match.players.find(p => p.playerId === pid)?.strokes ?? ''}</span>
           </td>
           {holes.map(h => {
             const g = match.scores[pid]?.[h - 1] ?? null
             const best = bestBall(match, team, h)
             const counts = g != null && best != null && g - strokesFor(match, pid, h) === best
             return (
-              <td key={h} className="relative h-9 min-w-[28px] text-center" onClick={onHole ? () => onHole(h) : undefined}>
-                <div className={cn('mx-auto grid h-8 w-7 place-items-center rounded-md', counts && BG[ti])}>
-                  {g != null ? <ScoreMark gross={g} par={holePar(match, h)} /> : <span className="text-muted-foreground/40">·</span>}
+              <td key={h} className="relative h-[30px] min-w-[26px] text-center" onClick={onHole ? () => onHole(h) : undefined}>
+                <div className={cn('mx-auto grid h-[26px] w-6 place-items-center rounded-md', counts && BG[ti])}>
+                  {g != null ? <ScoreMark sm gross={g} par={holePar(match, h)} /> : <span className="text-muted-foreground/40">·</span>}
                 </div>
                 <StrokeDots n={strokesFor(match, pid, h)} />
               </td>
@@ -197,7 +197,7 @@ function TeamRows({ ti, team, holes, match, name, label, onHole }: { ti: number;
         </tr>
       ))}
       <tr className="border-b bg-background/40" aria-label={`${label} best ball`}>
-        <td className={cn('sticky left-0 z-10 whitespace-nowrap bg-card px-2 py-1 text-[11px] font-semibold uppercase tracking-wider', COLORS[ti])}>Best</td>
+        <td className={cn('sticky left-0 z-10 whitespace-nowrap bg-card px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider', COLORS[ti])}>Best</td>
         {holes.map(h => <td key={h} className={cn('text-center font-semibold', COLORS[ti])}>{bestBall(match, team, h) ?? ''}</td>)}
       </tr>
     </>
