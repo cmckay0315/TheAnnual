@@ -17,7 +17,7 @@ import type { Match, Season } from '@/lib/types'
 export default function EditMatch({ params }: { params: { id: string } }) {
   return (
     <main className="pb-10">
-      <Header back="/commish" sub="Commissioner" title="Match setup" />
+      <Header small back="/commish" sub="Commissioner" title="Match setup" />
       <div className="mx-auto max-w-lg space-y-6 px-4 pt-5"><PinGate><Editor id={params.id} /></PinGate></div>
     </main>
   )
@@ -43,10 +43,13 @@ function Editor({ id }: { id: string }) {
       <Section title={`${view.slot.label} · ${view.slot.round}`}>
         <Card className="space-y-3 p-4">
           <p className="font-semibold">{view.teams.map(t => teamLabel(t, season)).join(' v ')}</p>
-          <div className="grid grid-cols-[150px_1fr] gap-2">
-            <Input aria-label="Match date" type="date" defaultValue={m.date ?? ''} onBlur={e => (e.target.value || null) !== m.date && save({ date: e.target.value || null })} />
-            <Input aria-label="Venue" placeholder="Venue" defaultValue={m.venue} onBlur={e => e.target.value !== m.venue && save({ venue: e.target.value })} />
-          </div>
+          {/* One per row: iPhone's date box won't shrink to share a row. */}
+          <label className="block text-sm font-medium">Date
+            <Input aria-label="Match date" type="date" className="mt-1 block w-full min-w-0 appearance-none text-left" defaultValue={m.date ?? ''} onBlur={e => (e.target.value || null) !== m.date && save({ date: e.target.value || null })} />
+          </label>
+          <label className="block text-sm font-medium">Where
+            <Input aria-label="Venue" className="mt-1" placeholder="Venue" defaultValue={m.venue} onBlur={e => e.target.value !== m.venue && save({ venue: e.target.value })} />
+          </label>
           {ready && <Link className="block text-sm font-semibold text-primary" href={`/matches/${id}`}>Open the card to enter or fix scores</Link>}
         </Card>
       </Section>

@@ -24,7 +24,7 @@ async function demo(action: 'load' | 'clear') {
 export default function Commish() {
   return (
     <main className="pb-10">
-      <Header back="/" sub="Commissioner" title="Run the season" />
+      <Header small back="/" sub="Commissioner" title="Run the season" />
       <div className="mx-auto max-w-lg space-y-6 px-4 pt-5"><PinGate><Admin /></PinGate></div>
     </main>
   )
