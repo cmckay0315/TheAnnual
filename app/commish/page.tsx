@@ -109,7 +109,7 @@ function Admin() {
             {views.map(v => (
               <Link key={v.slot.id} href={`/commish/matches/${v.slot.id}`} className="flex items-center gap-3 px-4 py-2.5 active:bg-secondary">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{v.slot.label}: {v.teams.map(t => teamLabel(t, season)).join(' v ')}</p>
+                  <p className="truncate text-sm font-medium">{v.slot.label}: {v.teams.map(t => teamLabel(t, season)).join(' vs ')}</p>
                   <p className="truncate text-xs text-muted-foreground">{v.slot.round} · {formatDate(v.match.date)}{v.match.venue ? ` · ${v.match.venue}` : ''}{v.match.course ? '' : ' · no course yet'}</p>
                 </div>
                 <span className="text-xs font-semibold text-muted-foreground">{v.state?.decided ? v.state.result : v.state?.thru ? 'Live' : ''}</span>

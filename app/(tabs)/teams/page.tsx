@@ -26,7 +26,7 @@ export default function TeamsTab() {
         const next = views.find(v => v.needed && !v.state?.decided && v.teams.some(x => x?.id === t.id))
         const opp = next?.teams.find(x => x && x.id !== t.id) ?? null
         return (
-          <div key={t.id} className={cn('overflow-hidden rounded-2xl border bg-card shadow-sm', out && 'opacity-60')}>
+          <div key={t.id} className={cn('overflow-hidden rounded-2xl border bg-card', out && 'opacity-60')}>
             <div className="flex items-center gap-3 px-4 pb-2 pt-3">
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-gold/50 font-display text-[13px] text-gold">{t.seed}</span>
               <h2 className={cn('min-w-0 flex-1 truncate font-display text-[17px] leading-tight text-primary', out && 'line-through decoration-1')}>{teamLabel(t, season)}</h2>
@@ -48,8 +48,8 @@ export default function TeamsTab() {
             </div>
             {next && (
               <Link href={`/matches/${next.slot.id}`} className="flex items-center gap-2 border-t bg-secondary/40 px-4 py-2 text-[13px] active:bg-secondary">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{next.state && next.state.thru > 0 ? 'Playing' : 'Next'}</span>
-                <span className="min-w-0 flex-1 truncate">{next.slot.label} v {opp ? teamLabel(opp, season) : 'TBD'} · {formatDate(next.match.date)}</span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{next.state && next.state.thru > 0 ? 'Playing' : 'Next'}</span>
+                <span className="min-w-0 flex-1 truncate">{next.slot.label} vs {opp ? teamLabel(opp, season) : 'TBD'} · {formatDate(next.match.date)}</span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
               </Link>
             )}

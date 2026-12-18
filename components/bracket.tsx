@@ -74,8 +74,8 @@ function Box({ v, season }: { v: SlotView; season: Season }) {
     return t ? teamLabel(t, season) : sourceLabel(v.slot, i)
   }
   return (
-    <Link href={`/matches/${v.slot.id}`} aria-label={`${v.slot.label}: ${teamLabel(v.teams[0], season)} v ${teamLabel(v.teams[1], season)}`}
-      className={cn('block w-full rounded-xl border bg-card px-2.5 py-1 shadow-sm active:bg-secondary', live && 'border-positive ring-2 ring-positive/15', !v.needed && 'opacity-45')}>
+    <Link href={`/matches/${v.slot.id}`} aria-label={`${v.slot.label}: ${teamLabel(v.teams[0], season)} vs ${teamLabel(v.teams[1], season)}`}
+      className={cn('block w-full rounded-xl border bg-card px-2.5 py-1 active:bg-secondary', live && 'border-positive ring-2 ring-positive/15', !v.needed && 'opacity-45')}>
       {([0, 1] as const).map(i => {
         const t = v.teams[i]
         const won = !!(t && v.winner?.id === t.id)
@@ -90,7 +90,7 @@ function Box({ v, season }: { v: SlotView; season: Season }) {
         )
       })}
       <p className="truncate text-[10px] text-muted-foreground">
-        {v.slot.label.replace('Match ', 'M')}{live ? ` · thru ${st!.thru}` : st?.needsPlayoff ? ' · playoff' : ''}{v.match.date && !st?.decided && !live ? ` · ${v.match.date.slice(5).replace('-', '/')}` : ''}
+        {v.slot.label.replace('Match ', 'M')}{live ? ` · Thru ${st!.thru}` : st?.needsPlayoff ? ' · playoff' : ''}{v.match.date && !st?.decided && !live ? ` · ${v.match.date.slice(5).replace('-', '/')}` : ''}
       </p>
     </Link>
   )

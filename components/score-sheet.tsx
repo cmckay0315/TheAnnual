@@ -36,7 +36,7 @@ export function ScoreSheet({ event, team, roster, hole, setHole, open, onClose, 
             <Button variant="outline" size="icon" className="h-9 w-9" aria-label="Previous hole" disabled={hole <= 1} onClick={() => setHole(hole - 1)}><ChevronLeft className="h-4 w-4" /></Button>
             <div className="min-w-0 flex-1 text-center">
               <p className="font-display text-[26px] leading-none text-primary">Hole {hole}</p>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Par {par} · Hcp {si}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Par {par} · Hcp {si}</p>
             </div>
             <Button variant="outline" size="icon" className="h-9 w-9" aria-label="Next hole" disabled={hole >= 18} onClick={() => setHole(hole + 1)}><ChevronRight className="h-4 w-4" /></Button>
             <button onClick={onClose} aria-label="Close" className="ml-1 grid h-9 w-9 place-items-center rounded-full bg-secondary text-muted-foreground"><X className="h-4 w-4" /></button>

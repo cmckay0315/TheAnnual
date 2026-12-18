@@ -35,13 +35,13 @@ function Event({ e, season, views }: { e: SeasonEvent; season: Season; views: Sl
   return (
     <article aria-label={e.name} className="space-y-4">
       <header className="text-center">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-gold">{[e.when, season.year && !e.when.includes(String(season.year)) ? season.year : ''].filter(Boolean).join(' ')}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold">{[e.when, season.year && !e.when.includes(String(season.year)) ? season.year : ''].filter(Boolean).join(' ')}</p>
         <h2 className="font-display text-[34px] leading-tight text-primary">{e.name}</h2>
         <p className="font-display text-[16px] italic text-muted-foreground">{e.venue}</p>
         {live && <p className="mt-1 flex items-center justify-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-positive"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-positive" />Under way</p>}
       </header>
 
-      <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+      <section className="overflow-hidden rounded-2xl border bg-card">
         <div className="border-b px-4 py-2.5">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">The course</p>
           <p className="font-display text-[18px] leading-tight text-primary">{c ? c.name : e.venue.split(',')[0]}</p>

@@ -66,17 +66,17 @@ export default function MatchPage({ params }: { params: { id: string } }) {
 
   return (
     <main className={canScore && !locked ? 'pb-28' : 'pb-10'}>
-      <Header small back="/" sub={`${view.slot.round} · ${view.slot.label}`} title={ready ? `${teamLabel(teams[0], data.season)} v ${teamLabel(teams[1], data.season)}` : view.slot.label} />
+      <Header small back="/" sub={`${view.slot.round} · ${view.slot.label}`} title={ready ? `${teamLabel(teams[0], data.season)} vs ${teamLabel(teams[1], data.season)}` : view.slot.label} />
       <div className="mx-auto max-w-lg space-y-3 px-4 pt-3">
         <p className="px-1 text-center text-[12px] text-muted-foreground">{formatDate(match.date)}{match.venue ? ` · ${match.venue}` : ''}{match.course ? ` · ${match.course.tee} tees` : ''}</p>
-        {!ready && <Card className="p-5 text-sm text-muted-foreground">Waiting on earlier matches: {view.teams.map(t => teamLabel(t, data.season)).join(' v ')}.</Card>}
+        {!ready && <Card className="p-5 text-sm text-muted-foreground">Waiting on earlier matches: {view.teams.map(t => teamLabel(t, data.season)).join(' vs ')}.</Card>}
         {!view.needed && <Card className="p-5 text-sm text-muted-foreground">Only played if the losers-bracket team wins the first final.</Card>}
         {ready && st && (
           <Card className="px-4 py-2 text-center" aria-label="Match status">
             <p className={cn('font-display text-[18px] leading-tight', st.thru === 0 && !st.decided ? 'text-muted-foreground' : leader === 0 ? 'text-[#2563eb]' : leader === 1 ? 'text-[#ea580c]' : '')}>
-              {st.decided && st.winner != null ? `${teamLabel(teams[st.winner], data.season)} win` : st.thru === 0 ? 'Not started' : leader == null ? 'All square' : `${teamLabel(teams[leader], data.season)}`}
+              {st.decided && st.winner != null ? `${teamLabel(teams[st.winner], data.season)} win` : st.thru === 0 ? 'No holes yet' : leader == null ? 'All square' : `${teamLabel(teams[leader], data.season)}`}
             </p>
-            <p className="text-[12px] font-semibold text-muted-foreground">{st.decided ? st.result : st.thru > 0 ? (leader == null ? `thru ${st.thru}` : `${Math.abs(st.lead)} up thru ${st.thru}`) : ''}</p>
+            <p className="text-[13px] text-muted-foreground">{st.decided ? st.result : st.thru > 0 ? (leader == null ? `Thru ${st.thru}` : `${Math.abs(st.lead)} up · Thru ${st.thru}`) : ''}</p>
             {st.needsPlayoff && <p className="mt-1 text-sm text-destructive">All square after 18. Play it off; the commissioner records the winner.</p>}
           </Card>
         )}

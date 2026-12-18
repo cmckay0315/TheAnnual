@@ -42,7 +42,7 @@ assert.equal(st.result, '4 & 3'); assert.equal(st.winner, 0); assert.equal(st.de
 const partial = play(teams[0], teams[7], 2)
 for (const pid of Object.keys(partial.scores)) partial.scores[pid] = partial.scores[pid].map((g, i) => (i < 10 ? g : null))
 st = matchState(partial, [teams[0], teams[7]])
-assert.equal(st.result, '2 up thru 10'); assert.equal(st.decided, false)
+assert.equal(st.result, '2 up'); assert.equal(st.decided, false)
 
 // Best ball needs both partners in.
 partial.scores.p2[0] = null

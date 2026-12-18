@@ -52,7 +52,7 @@ export interface MatchState {
   lead: number // positive: teams[0] up
   decided: boolean
   winner: 0 | 1 | null
-  result: string // "3 & 2", "1 up", "2 up thru 12", "All square", ""
+  result: string // "3 & 2", "1 up", "2 up" (live; Thru shown beside it), "All square", ""
   needsPlayoff: boolean
 }
 
@@ -85,7 +85,7 @@ export function matchState(m: Match, teams: [Team, Team], override: string | nul
     const left = 18 - decidedAt
     result = left ? `${Math.abs(l)} & ${left}` : `${Math.abs(l)} up`
   } else if (thru > 0) {
-    result = thru === 18 ? 'All square' : lead === 0 ? `All square thru ${thru}` : `${up} up thru ${thru}`
+    result = lead === 0 ? 'All square' : `${up} up`
   }
   const needsPlayoff = thru === 18 && lead === 0
   const oi = override ? teams.findIndex(t => t.id === override) : -1

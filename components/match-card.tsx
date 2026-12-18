@@ -24,7 +24,7 @@ export function MatchCard({ match, teams, season, onHole }: { match: Match; team
     try { const saved = JSON.parse(localStorage.getItem(key) ?? 'null'); setOpen(!!saved && saved.phase === phase && saved.open === true) } catch { setOpen(false) }
   }, [key, phase])
   const toggle = (next: boolean) => { setOpen(next); try { localStorage.setItem(key, JSON.stringify({ phase, open: next })) } catch {} }
-  const nine = (start: number) => <Nine key={start} start={start} match={match} teams={teams} season={season} st={st} onHole={onHole} />
+  const nine = (start: number) => <Nine key={start} start={start} match={match} teams={teams} season={season} st={st} onHole={onHole} legend={start === phase} />
   const other = phase === 0 ? 9 : 0
   const label = other === 0 ? 'Front 9' : 'Back 9'
   return (
@@ -32,7 +32,7 @@ export function MatchCard({ match, teams, season, onHole }: { match: Match; team
       {nine(phase)}
       {open ? (
         <div className="space-y-1.5">
-          <button onClick={() => toggle(false)} aria-expanded="true" className="flex w-full items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          <button onClick={() => toggle(false)} aria-expanded="true" className="flex w-full items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             {label}<span className="flex items-center gap-1 normal-case tracking-normal">Hide <ChevronDown className="h-4 w-4 rotate-180" /></span>
           </button>
           {nine(other)}
@@ -51,7 +51,7 @@ function PlayerStats({ match, teams, season, st }: { match: Match; teams: [Team,
   const name = (id: string) => season.players.find(p => p.id === id)?.name.split(' ').slice(-1)[0] ?? '—'
   const fmt = (n: number) => (n === 0 ? 'E' : n > 0 ? `+${n}` : String(n))
   return (
-    <div aria-label="Player stats" className="rounded-2xl border bg-card px-3.5 py-2.5">
+    <div aria-label="Player stats" className="rounded-2xl border bg-card px-3 py-2.5">
       <table className="tabular w-full text-[13px]">
         <thead>
           <tr className="text-[11px] text-muted-foreground">
@@ -105,7 +105,7 @@ function Folded({ start, label, match, teams, season, st, onOpen }: { start: num
   st.holes.forEach((h, i) => { if (i <= start + 8 && h != null) { if (h === 0) lead++; else if (h === 1) lead--; last = i } })
   const status = last < start ? '' : lead === 0 ? 'All square' : `${teamLabel(teams[lead > 0 ? 0 : 1], season)} ${Math.abs(lead)} up`
   return (
-    <button onClick={onOpen} aria-expanded="false" aria-label={`Show ${label.toLowerCase()}`} className="w-full rounded-2xl border bg-card px-3.5 py-2 text-left active:bg-secondary">
+    <button onClick={onOpen} aria-expanded="false" aria-label={`Show ${label.toLowerCase()}`} className="w-full rounded-2xl border bg-card px-3 py-2.5 text-left active:bg-secondary">
       <span className="flex items-center gap-2">
         <span className="text-[13px] font-bold">{label}</span>
         {status && <span className={cn('min-w-0 flex-1 truncate text-right text-[12px] font-semibold', lead > 0 ? COLORS[0] : lead < 0 ? COLORS[1] : 'text-muted-foreground')}>{status}</span>}
@@ -121,13 +121,13 @@ function Folded({ start, label, match, teams, season, st, onOpen }: { start: num
           ))}
         </span>
       ) : (
-        <span className="mt-0.5 block text-[13px] text-muted-foreground">Not started · tap to show</span>
+        <span className="mt-0.5 block text-[13px] text-muted-foreground">No holes yet · tap to show</span>
       )}
     </button>
   )
 }
 
-function Nine({ start, match, teams, season, st, onHole }: { start: number; match: Match; teams: [Team, Team]; season: Season; st: ReturnType<typeof matchState>; onHole?: (hole: number) => void }) {
+function Nine({ start, match, teams, season, st, onHole, legend }: { start: number; match: Match; teams: [Team, Team]; season: Season; st: ReturnType<typeof matchState>; onHole?: (hole: number) => void; legend?: boolean }) {
   const holes = Array.from({ length: 9 }, (_, i) => start + i + 1)
   // Running match status after each hole.
   const running: string[] = []
@@ -137,7 +137,7 @@ function Nine({ start, match, teams, season, st, onHole }: { start: number; matc
     else if (h === 1) lead--
     running[i] = h == null ? '' : lead === 0 ? 'AS' : `${Math.abs(lead)}${lead > 0 ? '▲' : '▼'}`
   })
-  const name = (id: string) => season.players.find(p => p.id === id)?.name.split(' ')[0] ?? '—'
+  const name = (id: string) => season.players.find(p => p.id === id)?.name.split(' ').slice(-1)[0] ?? '—'
   return (
     <div className="overflow-x-auto no-scrollbar rounded-2xl border bg-card">
       <table className="w-full border-collapse text-[12px] tabular">
@@ -169,6 +169,17 @@ function Nine({ start, match, teams, season, st, onHole }: { start: number; matc
           </tr>
         </tbody>
       </table>
+      {legend && (
+        <div aria-label="Card key" className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t px-3 py-2 text-[12px] text-muted-foreground">
+          {teams.map((t, ti) => (
+            <span key={t.id} className="flex items-center gap-1"><span className={cn('h-2.5 w-2.5 rounded-full', ti === 0 ? 'bg-[#2563eb]' : 'bg-[#ea580c]')} />{teamLabel(t, season)} up</span>
+          ))}
+          <span className="ml-auto flex items-center gap-2">
+            <span className="flex items-center gap-1"><span className="flex"><span className="h-3 w-1.5 rounded-l-[3px] bg-[#2563eb]/10" /><span className="h-3 w-1.5 rounded-r-[3px] bg-[#ea580c]/10" /></span> counting ball</span>
+            <span className="flex items-center gap-1"><span className="h-[5px] w-[5px] rounded-full bg-gold" /> stroke</span>
+          </span>
+        </div>
+      )}
     </div>
   )
 }
@@ -178,7 +189,7 @@ function TeamRows({ ti, team, holes, match, name, label, onHole }: { ti: number;
     <>
       {team.playerIds.map(pid => (
         <tr key={pid} className="border-b">
-          <td className={cn('sticky left-0 z-10 max-w-[84px] truncate bg-card pl-2 pr-1 font-medium', COLORS[ti])}>
+          <td className={cn('sticky left-0 z-10 w-[5.6rem] whitespace-nowrap bg-card pl-2 pr-1 font-medium', name(pid).length > 8 && 'text-[11px]', COLORS[ti])}>
             {name(pid)}<span className="ml-1 text-[10px] text-muted-foreground">{match.players.find(p => p.playerId === pid)?.strokes ?? ''}</span>
           </td>
           {holes.map(h => {

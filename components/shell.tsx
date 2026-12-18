@@ -22,7 +22,7 @@ export function Header({ title, sub, back, right, small }: { title: string; sub?
     <header>
       <Banner back={back} right={right} small={small} />
       <div className="mx-auto max-w-lg px-5 pt-2 text-center">
-        {sub && <p className="truncate text-[10px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">{sub}</p>}
+        {sub && <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{sub}</p>}
         <h1 className={small ? 'font-display text-[17px] leading-tight text-primary' : 'font-display text-[20px] leading-tight text-primary'}>{title}</h1>
       </div>
     </header>
@@ -38,7 +38,7 @@ export function Rule() {
 }
 
 export function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{children}</h2>
+  return <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{children}</h2>
 }
 
 export function Section({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {

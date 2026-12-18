@@ -23,7 +23,7 @@ export default function BracketTab() {
       {champ && (
         <Card className="fairway flex items-center gap-3 p-5 text-primary-foreground">
           <Trophy className="h-8 w-8 text-gold-soft" />
-          <div><p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-soft/80">{data.season.year} Champions</p><p className="font-display text-2xl">{teamLabel(champ, data.season)}</p></div>
+          <div><p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-soft/80">{data.season.year} Champions</p><p className="font-display text-2xl">{teamLabel(champ, data.season)}</p></div>
         </Card>
       )}
       {live.length > 0 && (

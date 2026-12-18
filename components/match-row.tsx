@@ -13,7 +13,7 @@ export function MatchRow({ v, season }: { v: SlotView; season: Season }) {
   const leader = state && state.lead !== 0 ? (state.lead > 0 ? 0 : 1) : null
   const meta = [v.slot.label, live ? `Thru ${state!.thru}` : formatDate(v.match.date)].filter(Boolean).join(' · ')
   return (
-    <Link href={`/matches/${v.slot.id}`} aria-label={`${v.slot.label}: ${teamLabel(v.teams[0], season)} v ${teamLabel(v.teams[1], season)}`}
+    <Link href={`/matches/${v.slot.id}`} aria-label={`${v.slot.label}: ${teamLabel(v.teams[0], season)} vs ${teamLabel(v.teams[1], season)}`}
       className={cn('flex items-center gap-3 px-3.5 py-2.5 active:bg-secondary', !v.needed && 'opacity-50')}>
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -46,5 +46,5 @@ export function MatchRow({ v, season }: { v: SlotView; season: Season }) {
 
 // Rows grouped in one card, the way The Wager lists rounds.
 export function MatchList({ children }: { children: React.ReactNode }) {
-  return <div className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">{children}</div>
+  return <div className="divide-y overflow-hidden rounded-2xl border bg-card">{children}</div>
 }

@@ -42,7 +42,7 @@ function Editor({ id }: { id: string }) {
       {msg && <p className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{msg}</p>}
       <Section title={`${view.slot.label} · ${view.slot.round}`}>
         <Card className="space-y-3 p-4">
-          <p className="font-semibold">{view.teams.map(t => teamLabel(t, season)).join(' v ')}</p>
+          <p className="font-semibold">{view.teams.map(t => teamLabel(t, season)).join(' vs ')}</p>
           {/* One per row: iPhone's date box won't shrink to share a row. */}
           <label className="block text-sm font-medium">Date
             <Input aria-label="Match date" type="date" className="mt-1 block w-full min-w-0 appearance-none text-left" defaultValue={m.date ?? ''} onBlur={e => (e.target.value || null) !== m.date && save({ date: e.target.value || null })} />
