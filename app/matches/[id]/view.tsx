@@ -74,7 +74,7 @@ export default function MatchPage({ params }: { params: { id: string } }) {
         {ready && st && (
           <Card className="px-4 py-2 text-center" aria-label="Match status">
             <p className={cn('font-display text-[18px] leading-tight', st.thru === 0 && !st.decided ? 'text-muted-foreground' : leader === 0 ? 'text-[#2563eb]' : leader === 1 ? 'text-[#ea580c]' : '')}>
-              {st.decided && st.winner != null ? `${teamLabel(teams[st.winner], data.season)} win` : st.thru === 0 ? 'No holes yet' : leader == null ? 'All square' : `${teamLabel(teams[leader], data.season)}`}
+              {st.decided && st.winner != null ? `${teamLabel(teams[st.winner], data.season)} win` : st.thru === 0 ? 'Not started' : leader == null ? 'All square' : `${teamLabel(teams[leader], data.season)}`}
             </p>
             <p className="text-[13px] text-muted-foreground">{st.decided ? st.result : st.thru > 0 ? (leader == null ? `Thru ${st.thru}` : `${Math.abs(st.lead)} up · Thru ${st.thru}`) : ''}</p>
             {st.needsPlayoff && <p className="mt-1 text-sm text-destructive">All square after 18. Play it off; the commissioner records the winner.</p>}

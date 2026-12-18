@@ -121,7 +121,7 @@ function Folded({ start, label, match, teams, season, st, onOpen }: { start: num
           ))}
         </span>
       ) : (
-        <span className="mt-0.5 block text-[13px] text-muted-foreground">No holes yet · tap to show</span>
+        <span className="mt-0.5 block text-[13px] text-muted-foreground">Not started · tap to show</span>
       )}
     </button>
   )
